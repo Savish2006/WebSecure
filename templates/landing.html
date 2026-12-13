@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block title %}WebSecure AI — Evidence-led application security{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="hero-copy">
+    <div class="eyebrow"><span class="pulse"></span> APPLICATION SECURITY WORKSPACE</div>
+    <h1>Security work,<br>with <em>clarity.</em></h1>
+    <p class="hero-sub">Explore an authorized web surface, review evidence-backed security indicators, and turn findings into practical next steps—all in one focused workspace.</p>
+    <div class="hero-actions">{% if current_user %}<a class="button" href="{{ url_for('main.dashboard') }}">Open dashboard <span aria-hidden="true">↗</span></a>{% else %}<a class="button" href="{{ url_for('auth.register') }}">Create your workspace <span aria-hidden="true">↗</span></a><a class="button button-outline" href="{{ url_for('auth.login') }}">Sign in <span aria-hidden="true">→</span></a>{% endif %}</div>
+    <div class="hero-trust"><span aria-hidden="true">◈</span> Authorization-first scope <b>·</b> Findings tied to observed evidence</div>
+  </div>
+  <div class="hero-visual" aria-label="Abstract visualization of a connected web security surface" role="img">
+    <div class="visual-grid" aria-hidden="true"></div><div class="orbit orbit-a" aria-hidden="true"></div><div class="orbit orbit-b" aria-hidden="true"></div>
+    <svg class="network-map" viewBox="0 0 520 420" fill="none" aria-hidden="true">
+      <path class="network-path path-a" d="M75 118 177 85l91 76 120-56 62 100-102 104-131-18-99 75-69-111 93-57 110 7 106 104"/>
+      <path class="network-path path-b" d="m75 118 44 137 99-64 50-30 18 130 102-26-11-160-159 87-41-107 201 7"/>
+      <g class="network-nodes"><circle cx="75" cy="118" r="6"/><circle cx="177" cy="85" r="5"/><circle cx="268" cy="161" r="8"/><circle cx="388" cy="105" r="5"/><circle cx="450" cy="205" r="6"/><circle cx="348" cy="309" r="6"/><circle cx="217" cy="291" r="5"/><circle cx="118" cy="366" r="5"/><circle cx="49" cy="255" r="5"/><circle cx="159" cy="198" r="4"/></g>
+    </svg>
+    <div class="core-shield"><div class="core-ring"><span aria-hidden="true">⌑</span></div><small>WEB SURFACE<br>IN CONTEXT</small></div>
+    <div class="float-card card-top"><span class="tiny-icon">⌘</span><div><strong>Scoped by design</strong><small>Authorized targets only</small></div><i class="green-check" aria-hidden="true">✓</i></div>
+    <div class="float-card card-bottom"><span class="tiny-icon purple">◈</span><div><strong>Evidence-led review</strong><small>Signals tied to scan results</small></div><i class="amber-pip" aria-hidden="true"></i></div>
+    <div class="visual-caption">WEBSECURE AI <b>ASSESS · UNDERSTAND · IMPROVE</b></div>
+  </div>
+</section>
+<section class="feature-row" aria-label="Platform principles"><div class="feature"><span class="feature-icon">◉</span><div><strong>Scope before scanning</strong><p>Local targets or explicitly authorized domains, with bounded crawl behavior.</p></div></div><div class="feature"><span class="feature-icon cyan">▦</span><div><strong>Evidence you can inspect</strong><p>Pages, forms and findings stay connected to the scan that observed them.</p></div></div><div class="feature"><span class="feature-icon violet">⌁</span><div><strong>Clear next steps</strong><p>Compare scanners and review practical remediation guidance in one place.</p></div></div></section>
+<section class="landing-proof">
+  <div class="landing-proof-head"><div><div class="eyebrow">A CONTROLLED WORKFLOW</div><h2>From surface to understanding.</h2></div><p>Each step uses the actual scope and results stored in your account. No sample findings are presented as real scans.</p></div>
+  <div class="workflow-grid"><article class="workflow-card"><span class="workflow-index">01 / SCOPE</span><h3>Choose an authorized target</h3><p>Confirm permission and keep assessment within localhost or configured allowlisted domains.</p></article><article class="workflow-card"><span class="workflow-index">02 / OBSERVE</span><h3>Review the discovered surface</h3><p>See crawled pages, forms, response metadata and security indicators recorded for the scan.</p></article><article class="workflow-card"><span class="workflow-index">03 / IMPROVE</span><h3>Understand what to change</h3><p>Compare completed results, ask the assistant about findings, and review staged remediation suggestions.</p></article></div>
+</section>
+<div class="landing-note"><span aria-hidden="true">i</span><span><strong>Designed for authorized assessment</strong> WebSecure AI uses scoped requests and evidence-based results. It does not perform destructive tests or modify remote websites.</span></div>
+{% endblock %}

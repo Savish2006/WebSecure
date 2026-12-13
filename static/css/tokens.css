@@ -1,0 +1,812 @@
+/* Midnight Aurora theme tokens. This file is loaded after page styles so themes stay consistent. */
+:root,
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --navy-950:#050b16; --navy-900:#0a1424; --navy-850:#0c192b; --navy-800:#0f1b2e;
+  --navy-700:#14233a; --navy-600:#1a2d47;
+  --teal-500:#2dd4bf; --cyan-500:#22d3ee; --blue-500:#5b8cff;
+  --green-500:#4ade80; --amber-500:#f5c451; --orange-500:#ff8a3d; --red-500:#ff4d6a;
+  --bg-app:var(--navy-950); --bg-surface:var(--navy-800); --bg-raised:var(--navy-700);
+  --bg-inset:#081321; --bg-hover:#192c44; --border-subtle:rgba(148,180,220,.10); --border-strong:rgba(148,180,220,.18);
+  --text-primary:#eaf2ff; --text-secondary:#9fb3cc; --text-muted:#8298b2;
+  --accent:var(--teal-500); --accent-cyan:var(--cyan-500); --accent-blue:var(--blue-500);
+  --accent-hover:#68e6d5; --accent-soft:rgba(45,212,191,.13); --focus-ring:rgba(34,211,238,.66);
+  --overlay:rgba(2,8,17,.72); --shadow-sm:0 5px 16px rgba(0,5,15,.17); --shadow-md:0 16px 40px rgba(0,5,15,.26); --shadow-lg:0 28px 76px rgba(0,5,15,.34); --glow-accent:0 0 30px rgba(45,212,191,.12);
+  --status-success:#4ade80; --status-warning:#f5c451; --status-error:#ff697e; --status-running:#5b8cff; --status-cancelled:#a59bff; --status-unavailable:#9fb3cc;
+  --sev-critical:var(--red-500); --sev-high:var(--orange-500); --sev-medium:var(--amber-500); --sev-low:var(--green-500); --sev-info:var(--blue-500);
+  --chart-1:#5b8cff; --chart-2:#2dd4bf; --chart-3:#f5c451; --chart-4:#ff8a3d; --chart-5:#a59bff; --chart-6:#45b6e6;
+  --chart-seq-1:#153b51; --chart-seq-2:#176d79; --chart-seq-3:#1c9d9a; --chart-seq-4:#2dd4bf; --chart-seq-5:#8df2de;
+  --topbar-bg:rgba(5,11,22,.78); --sidebar-bg:rgba(8,19,33,.88); --card-bg:rgba(15,27,46,.82); --input-bg:rgba(5,14,26,.78); --table-row-hover:rgba(91,140,255,.075);
+  --btn-primary-bg:linear-gradient(135deg,#2dd4bf,#22d3ee); --btn-primary-text:#05202a;
+  --font-display:"Space Grotesk",Inter,ui-sans-serif,system-ui,sans-serif; --font-ui:Inter,"DM Sans",ui-sans-serif,system-ui,sans-serif; --font-code:"JetBrains Mono",Consolas,monospace;
+  --radius-sm:8px; --radius-md:12px; --radius-lg:16px; --radius-xl:24px;
+  --space-1:4px; --space-2:8px; --space-3:12px; --space-4:16px; --space-6:24px; --space-8:32px;
+  --bg:#050b16; --panel:#0f1b2e; --panel2:#14233a; --line:rgba(148,180,220,.14); --text:#eaf2ff; --muted:#9fb3cc; --cyan:#2dd4bf; --blue:#5b8cff; --amber:#f5c451;
+  --shadow-panel:var(--shadow-md);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg-app:#f6f9fc; --bg-surface:#ffffff; --bg-raised:#eef3f9; --bg-inset:#f2f6fb; --bg-hover:#e8f0f7;
+  --border-subtle:rgba(15,30,60,.10); --border-strong:rgba(15,30,60,.18);
+  --text-primary:#0b1626; --text-secondary:#475a75; --text-muted:#5b6e86;
+  --accent:#0d9488; --accent-cyan:#0891b2; --accent-blue:#3b6fe0; --accent-hover:#08766e; --accent-soft:rgba(13,148,136,.10); --focus-ring:rgba(8,145,178,.58);
+  --overlay:rgba(15,30,60,.35); --shadow-sm:0 3px 12px rgba(21,42,70,.07); --shadow-md:0 12px 32px rgba(21,42,70,.10); --shadow-lg:0 24px 60px rgba(21,42,70,.14); --glow-accent:0 0 30px rgba(8,145,178,.10);
+  --status-success:#13783c; --status-warning:#8a5b08; --status-error:#b51f3b; --status-running:#315fc2; --status-cancelled:#6254a8; --status-unavailable:#586b83;
+  --sev-critical:#b51f3b; --sev-high:#9a4205; --sev-medium:#80510b; --sev-low:#117535; --sev-info:#315fc2;
+  --chart-1:#3b6fe0; --chart-2:#0d9488; --chart-3:#9a6a08; --chart-4:#c45113; --chart-5:#705bb5; --chart-6:#147a9a;
+  --chart-seq-1:#d7edf2; --chart-seq-2:#a9d9df; --chart-seq-3:#70bfc4; --chart-seq-4:#299da0; --chart-seq-5:#08766e;
+  --topbar-bg:rgba(255,255,255,.84); --sidebar-bg:rgba(249,252,255,.94); --card-bg:rgba(255,255,255,.88); --input-bg:#ffffff; --table-row-hover:rgba(59,111,224,.055);
+  --btn-primary-bg:linear-gradient(135deg,#0d9488,#0891b2); --btn-primary-text:#ffffff;
+  --bg:#f6f9fc; --panel:#ffffff; --panel2:#eef3f9; --line:rgba(15,30,60,.12); --text:#0b1626; --muted:#475a75; --cyan:#08766e; --blue:#3b6fe0; --amber:#9a6a08;
+  --shadow-panel:var(--shadow-md);
+}
+
+@media (prefers-color-scheme: light) {
+  :root[data-theme="system"] {
+    color-scheme:light;
+    --bg-app:#f6f9fc; --bg-surface:#fff; --bg-raised:#eef3f9; --bg-inset:#f2f6fb; --bg-hover:#e8f0f7;
+    --border-subtle:rgba(15,30,60,.10); --border-strong:rgba(15,30,60,.18); --text-primary:#0b1626; --text-secondary:#475a75; --text-muted:#5b6e86;
+    --accent:#0d9488; --accent-cyan:#0891b2; --accent-blue:#3b6fe0; --accent-hover:#08766e; --accent-soft:rgba(13,148,136,.10); --focus-ring:rgba(8,145,178,.58);
+    --overlay:rgba(15,30,60,.35); --shadow-sm:0 3px 12px rgba(21,42,70,.07); --shadow-md:0 12px 32px rgba(21,42,70,.10); --shadow-lg:0 24px 60px rgba(21,42,70,.14); --glow-accent:0 0 30px rgba(8,145,178,.10);
+    --status-success:#13783c; --status-warning:#8a5b08; --status-error:#b51f3b; --status-running:#315fc2; --status-cancelled:#6254a8; --status-unavailable:#586b83;
+    --sev-critical:#b51f3b; --sev-high:#9a4205; --sev-medium:#80510b; --sev-low:#117535; --sev-info:#315fc2;
+    --chart-1:#3b6fe0; --chart-2:#0d9488; --chart-3:#9a6a08; --chart-4:#c45113; --chart-5:#705bb5; --chart-6:#147a9a;
+    --chart-seq-1:#d7edf2; --chart-seq-2:#a9d9df; --chart-seq-3:#70bfc4; --chart-seq-4:#299da0; --chart-seq-5:#08766e;
+    --topbar-bg:rgba(255,255,255,.84); --sidebar-bg:rgba(249,252,255,.94); --card-bg:rgba(255,255,255,.88); --input-bg:#fff; --table-row-hover:rgba(59,111,224,.055);
+    --btn-primary-bg:linear-gradient(135deg,#0d9488,#0891b2); --btn-primary-text:#fff;
+    --bg:#f6f9fc; --panel:#fff; --panel2:#eef3f9; --line:rgba(15,30,60,.12); --text:#0b1626; --muted:#475a75; --cyan:#08766e; --blue:#3b6fe0; --amber:#9a6a08; --shadow-panel:var(--shadow-md);
+  }
+}
+
+html { color-scheme:dark; }
+html[data-theme="light"] { color-scheme:light; }
+html[data-theme="system"] { color-scheme:dark; }
+@media(prefers-color-scheme:light){html[data-theme="system"]{color-scheme:light}}
+html,body { background:var(--bg-app); color:var(--text-primary); }
+body { background-image:radial-gradient(ellipse at 9% 12%,color-mix(in srgb,var(--accent) 7%,transparent),transparent 38%),radial-gradient(ellipse at 92% 82%,color-mix(in srgb,var(--accent-blue) 5%,transparent),transparent 39%); }
+html.theme-transition *,html.theme-transition *::before,html.theme-transition *::after { transition-property:background-color,color,border-color,outline-color !important; transition-duration:200ms !important; transition-timing-function:ease !important; }
+@media(prefers-reduced-motion:reduce){html.theme-transition *,html.theme-transition *::before,html.theme-transition *::after{transition-duration:.01ms!important}}
+body,button,input,select,textarea { font-family:var(--font-ui); }
+h1,h2,h3,h4,.page-heading h1,.stat-value { color:var(--text-primary); }
+p,.page-heading p,.panel-heading p,.hero-sub,.coming-panel p,.auth-aside>p { color:var(--text-secondary); }
+a { color:var(--accent-hover); }
+a:hover { color:var(--accent-hover); }
+.topbar { background:var(--topbar-bg); border-color:var(--border-subtle); color:var(--text-primary); }
+.sidebar { background:var(--sidebar-bg); border-color:var(--border-subtle); }
+.side-label,.footer,.stat-card small,.section-count,.confidence,.finding-meta { color:var(--text-muted); }
+.side-link,.nav-link,.button-quiet,.user-chip { color:var(--text-secondary); }
+.side-link:hover,.side-link.active { color:var(--text-primary); background:var(--accent-soft); }
+.sidebar-foot,.panel,.stat-card,.severity-count,.scope-card,.auth-card,.coming-panel,.workflow-card,.assistant-chat,.assistant-history,.result-panel,.findings-panel,.comparison-results-panel,.fix-record,.vulnerability-card,.comparison-finding-card,.comparison-stat {
+  color:var(--text-primary); background:var(--card-bg); border-color:var(--border-subtle); box-shadow:var(--shadow-panel);
+}
+.panel-heading,.assistant-chat-head,.assistant-history-head,.assistant-compose,.assistant-local-note,.auth-switch,.table-wrap td,.table-wrap th { border-color:var(--border-subtle); }
+.panel-heading,.assistant-chat-head,.assistant-history-head { color:var(--text-primary); }
+.button { color:var(--btn-primary-text); background:var(--btn-primary-bg); border-color:transparent; box-shadow:var(--shadow-sm),inset 0 1px rgba(255,255,255,.24); }
+.button:hover { color:var(--btn-primary-text); filter:brightness(1.05); }
+.button-outline,.button-quiet,.assistant-clear,.assistant-suggestions button { color:var(--text-secondary); background:var(--bg-raised); border-color:var(--border-strong); }
+.button-outline:hover,.button-quiet:hover,.assistant-clear:hover:not(:disabled),.assistant-suggestions button:hover { color:var(--text-primary); background:var(--bg-hover); border-color:var(--accent); }
+.theme-switcher select,.form-stack input,.scan-form>input[type=url],.finding-filters input,.finding-filters select,.history-filters input,.history-filters select,.assistant-compose select,.assistant-input-row,.assistant-input-row textarea,.autofix-upload input,.comparison-form select,.form-control,.form-select {
+  color:var(--text-primary); background-color:var(--input-bg); border-color:var(--border-strong);
+}
+input::placeholder,textarea::placeholder { color:var(--text-muted); opacity:1; }
+input:focus,select:focus,textarea:focus,.assistant-input-row:focus-within { border-color:var(--accent); box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent); }
+.theme-switcher { display:inline-flex; align-items:center; }
+.theme-switcher select { min-width:94px; height:34px; padding:0 28px 0 11px; border:1px solid var(--border-strong); border-radius:999px; font:500 11px var(--font-ui); cursor:pointer; }
+.theme-switcher select:focus-visible { outline:2px solid var(--focus-ring); outline-offset:2px; }
+.pill,.comparison-status,.status-pill { color:var(--text-secondary); border-color:var(--border-subtle); }
+.status-completed,.status-verified,.status-followed { color:var(--status-success); background:color-mix(in srgb,var(--status-success) 13%,var(--bg-surface)); }
+.status-running,.status-pending,.status-partially-verified,.status-skipped { color:var(--status-warning); background:color-mix(in srgb,var(--status-warning) 13%,var(--bg-surface)); }
+.status-failed,.status-unresolved,.crawler-error,.comparison-error,.flash-error,.notice-error,.chat-error .chat-bubble { color:var(--status-error); background:color-mix(in srgb,var(--status-error) 10%,var(--bg-surface)); border-color:color-mix(in srgb,var(--status-error) 32%,var(--border-subtle)); }
+.status-applied,.status-rolled-back { color:var(--status-running); background:color-mix(in srgb,var(--status-running) 12%,var(--bg-surface)); }
+.status-cancelled { color:var(--status-cancelled); background:color-mix(in srgb,var(--status-cancelled) 12%,var(--bg-surface)); }
+.status-unavailable { color:var(--status-unavailable); background:color-mix(in srgb,var(--status-unavailable) 12%,var(--bg-surface)); }
+.severity-critical,.sev-critical { color:var(--sev-critical); background:color-mix(in srgb,var(--sev-critical) 13%,var(--bg-surface)); }
+.severity-high,.sev-high { color:var(--sev-high); background:color-mix(in srgb,var(--sev-high) 13%,var(--bg-surface)); }
+.severity-medium,.sev-medium { color:var(--sev-medium); background:color-mix(in srgb,var(--sev-medium) 13%,var(--bg-surface)); }
+.severity-low,.sev-low { color:var(--sev-low); background:color-mix(in srgb,var(--sev-low) 13%,var(--bg-surface)); }
+.severity-info,.severity-informational,.sev-info { color:var(--sev-info); background:color-mix(in srgb,var(--sev-info) 13%,var(--bg-surface)); }
+.severity,.severity-count,.comparison-stat,.severity-chart-label { border-color:var(--border-subtle); }
+.severity>span,.severity-summary b>span { display:inline-block; margin-right:4px; font-size:.9em; }
+.notice-banner,.assistant-status,.assistant-scan-note,.comparison-safety-note,.authorization-check,.verify-note,.landing-note,.auth-security { color:var(--text-secondary); background:var(--bg-raised); border-color:var(--border-subtle); }
+.notice-banner p,.assistant-status p,.assistant-scan-note p,.comparison-safety-note p,.verify-note,.landing-note,.auth-security { color:var(--text-secondary); }
+.table-wrap table { color:var(--text-primary); }
+table th { color:var(--text-muted); border-color:var(--border-subtle); }
+table td { color:var(--text-secondary); border-color:var(--border-subtle); }
+tbody tr:hover { background:var(--table-row-hover); }
+.empty-state,.empty-state p,.assistant-history-empty,.comparison-empty p,.comparison-history-empty { color:var(--text-secondary); }
+.feature p,.workflow-card p,.activity-main small,.zap-limit-list span { color:var(--text-secondary); }
+.assistant-history,.assistant-chat,.assistant-compose,.assistant-chat-messages { background:var(--card-bg); color:var(--text-primary); }
+.assistant-model-chip,.model-tag,.assistant-new-chat,.assistant-welcome-mark,.chat-avatar,.tiny-icon,.feature-icon,.history-panel-mark,.activity-symbol,.scope-icon,.coming-icon,.empty-symbol { color:var(--accent-hover); background:var(--accent-soft); border-color:var(--border-strong); }
+.assistant-status.is-ready .assistant-status-dot,.status-dot,.pulse { color:var(--status-success); }
+.assistant-chat-link.active { box-shadow:inset 2px 0 var(--accent); }
+.assistant-chat-head h2,.assistant-history-head h2,.assistant-welcome h2 { color:var(--text-primary); }
+.assistant-chat-head p,.assistant-local-note,.assistant-compose-foot,.scan-context-label { color:var(--text-muted); }
+.assistant-chat-link { color:var(--text-secondary); }
+.assistant-chat-link:hover,.assistant-chat-link.active { color:var(--text-primary); background:var(--bg-hover); }
+.assistant-bubble,.chat-bubble,.assistant-loading,.assistant-suggestions button { color:var(--text-primary); background:var(--bg-raised); border-color:var(--border-subtle); }
+.chat-bubble p { color:var(--text-primary); }
+.chat-user .chat-bubble { background:var(--accent-soft); border-color:color-mix(in srgb,var(--accent) 25%,var(--border-subtle)); }
+.assistant-status strong,.assistant-welcome>p,.finding-body>p,.fix-explanation,.fix-summary,.vulnerability-description,.evidence-box p,.solution-box p { color:var(--text-secondary); }
+.assistant-input-row { background:var(--input-bg); }
+.assistant-input-row textarea { background:transparent; color:var(--text-primary); }
+.finding-evidence,.evidence-box,.comparison-evidence-grid>div,.code-compare>div,.recommendation,.code-compare pre,.finding-evidence pre { color:var(--text-primary); background:var(--bg-inset); border-color:var(--border-subtle); }
+.severity-summary b { background:var(--bg-raised); }
+.autofix-upload,.assistant-input-row,.assistant-compose { background:var(--input-bg); border-color:var(--border-subtle); }
+.severity-count small,.severity-summary,.finding-url,.fix-record-head p,.autofix-finding summary>small,.autofix-upload>small,.autofix-upload input[type=file] { color:var(--text-muted); }
+code,pre,.finding-evidence pre,.code-compare pre { color:var(--text-secondary); font-family:var(--font-code); }
+.crawl-progress-card,.progress-track,.bar-track,.severity-bar-track { background-color:var(--bg-raised); border-color:var(--border-subtle); }
+.progress-track span,.severity-bar-track i { background:linear-gradient(90deg,var(--chart-2),var(--chart-1)); }
+.custom-bar { background:var(--chart-1); }.zap-bar { background:var(--chart-3); }
+.severity-bar-row.critical i { background:var(--sev-critical); }.severity-bar-row.high i { background:var(--sev-high); }.severity-bar-row.medium i { background:var(--sev-medium); }.severity-bar-row.low i { background:var(--sev-info); }
+.comparison-stat strong,.common-stat strong,.custom-stat strong,.zap-stat strong { color:var(--text-primary); }
+.common-stat strong { color:var(--chart-2); }.custom-stat strong { color:var(--chart-1); }.zap-stat strong { color:var(--chart-3); }
+.network-path { stroke:var(--chart-2); }.network-path.path-b { stroke:var(--chart-1); }.network-nodes circle { fill:var(--chart-2); }
+.network-nodes circle:nth-child(2n),.network-nodes circle:nth-child(3n) { fill:var(--chart-1); }
+.hero-visual { border-color:var(--border-subtle); background:radial-gradient(ellipse at 50% 48%,var(--accent-soft),transparent 60%),linear-gradient(145deg,var(--bg-raised),var(--bg-surface)); }
+.float-card,.core-ring { color:var(--text-primary); background:linear-gradient(145deg,var(--bg-raised),var(--bg-surface)); border-color:var(--border-strong); box-shadow:var(--shadow-md),inset 0 1px color-mix(in srgb,var(--text-primary) 8%,transparent); }
+.core-ring span,.core-shield small,.visual-caption,.visual-caption b { color:var(--text-secondary); }
+.workflow-card,.feature-row,.landing-note,.auth-security,.comparison-evidence-grid>div { border-color:var(--border-subtle); }
+.selection,::selection { color:var(--text-primary); background:color-mix(in srgb,var(--accent) 30%,transparent); }
+* { scrollbar-color:var(--border-strong) var(--bg-inset); }
+:focus-visible { outline:2px solid var(--focus-ring); outline-offset:3px; }
+.sidebar-scrim { background:var(--overlay); }
+.ambient { opacity:.2; }
+.modal-content,.dropdown-menu,.toast,.tooltip .tooltip-inner { color:var(--text-primary); background:var(--bg-surface); border-color:var(--border-strong); box-shadow:var(--shadow-lg); }
+.modal-header,.modal-footer,.dropdown-divider { border-color:var(--border-subtle); }
+.modal-backdrop { background:var(--overlay); }
+.form-stack label,.history-filters label,.finding-filters label,.comparison-form>label,.authorization-check { color:var(--text-secondary); }
+.form-stack input:disabled,.button:disabled,.button[aria-disabled="true"] { color:var(--text-muted); opacity:.62; cursor:not-allowed; }
+.crawler-error,.comparison-error,.flash-error { color:var(--status-error); }
+.comparison-error strong,.comparison-error p,.comparison-error span,.chat-error .chat-bubble p,.chat-error .chat-bubble small { color:var(--status-error); }
+.notice-icon,.assistant-status code,.solution-box>span,.scope-icon,.empty-symbol { color:var(--accent-hover); }
+.zap-mark,.zap-not-ready,.result-skipped { color:var(--status-warning); }
+.feature-icon.cyan,.custom-stat strong { color:var(--chart-1); }
+.feature-icon.violet { color:var(--chart-5); }
+.stat-icon.amber,.amber-pip { color:var(--chart-3); background-color:var(--chart-3); }
+.assistant-status-dot { background:var(--status-warning); }
+.assistant-status.is-ready .assistant-status-dot { background:var(--status-success); }
+.assistant-loading span { background:var(--accent); }
+.severity-count.critical strong { color:var(--sev-critical); }.severity-count.high strong { color:var(--sev-high); }.severity-count.medium strong { color:var(--sev-medium); }.severity-count.low strong { color:var(--sev-info); }
+.notice-tag,.result-tag,.comparison-category,.finding-severities i,.status-pill { border-color:var(--border-subtle); }
+@media(max-width:740px){.theme-switcher select{min-width:81px;height:32px;padding-left:9px;font-size:10px}.top-actions{gap:9px}.main-content{min-width:0}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}.scroll-reveal{opacity:1!important;transform:none!important}}
+
+/* Named design scales used by shared components and future UI work. */
+:root {
+  --space-10:40px; --space-12:48px;
+  --elevation-1:var(--shadow-sm); --elevation-2:var(--shadow-md);
+  --elevation-3:var(--shadow-lg); --elevation-4:0 34px 90px color-mix(in srgb,var(--overlay) 82%,transparent);
+  --type-xs:12px; --type-sm:13px; --type-md:15px; --type-lg:clamp(18px,1.6vw,22px);
+  --type-display:clamp(30px,3vw,42px);
+}
+
+/* Shared readability and component rhythm across every inherited page. */
+body { font-size:var(--type-sm); line-height:1.6; }
+.page-heading h1 { font-size:var(--type-display); line-height:1.12; letter-spacing:-.045em; }
+.page-heading p,.hero-sub { font-size:var(--type-md); line-height:1.65; }
+.eyebrow { font-size:10px; }
+.panel-heading h2 { font-size:var(--type-lg); line-height:1.3; }
+.panel-heading p { font-size:var(--type-xs); line-height:1.6; }
+.stat-top { font-size:var(--type-xs); }
+.stat-card small,.activity-main small,.footer,.section-count,.confidence { font-size:var(--type-xs); }
+.form-stack label,.history-filters label,.finding-filters label,.comparison-form>label,
+.authorization-check,.scan-context-label { font-size:var(--type-xs); }
+.table-wrap table { font-size:var(--type-xs); }
+.table-wrap th { font-size:11px; }
+.table-wrap td { line-height:1.55; }
+.button { min-height:42px; border-radius:var(--radius-md); }
+.panel,.stat-card,.scope-card,.auth-card,.coming-panel,.workflow-card,.assistant-chat,
+.assistant-history,.result-panel,.findings-panel,.comparison-results-panel,.fix-record,
+.vulnerability-card,.comparison-finding-card,.comparison-stat {
+  border-radius:var(--radius-lg);
+}
+.panel { box-shadow:var(--elevation-1),inset 0 1px color-mix(in srgb,var(--text-primary) 5%,transparent); }
+.stat-card,.workflow-card,.vulnerability-card,.comparison-finding-card {
+  transition:transform 200ms cubic-bezier(.22,1,.36,1),border-color 200ms ease,box-shadow 200ms ease;
+}
+.button:focus-visible,.side-link:focus-visible,.text-link:focus-visible,
+.table-link:focus-visible,.theme-switcher select:focus-visible {
+  outline:2px solid var(--focus-ring); outline-offset:3px;
+}
+.activity-main>a,.table-link { color:var(--text-primary); font-size:var(--type-xs); }
+.activity-main>a:hover,.table-link:hover { color:var(--accent-hover); }
+.activity-main small { color:var(--text-secondary); }
+.severity-bar-row>span { color:var(--text-secondary); font-size:var(--type-xs); }
+.severity-bar-row>b { color:var(--text-primary); font-size:var(--type-xs); }
+.severity-bar-row.critical>span { color:var(--sev-critical); }
+.severity-bar-row.high>span { color:var(--sev-high); }
+.severity-bar-row.medium>span { color:var(--sev-medium); }
+.severity-bar-row.low>span { color:var(--sev-low); }
+.severity-bar-row.critical i { background:var(--sev-critical); }
+.severity-bar-row.high i { background:var(--sev-high); }
+.severity-bar-row.medium i { background:var(--sev-medium); }
+.severity-bar-row.low i { background:var(--sev-low); }
+.comparison-stat-grid { grid-template-columns:repeat(6,minmax(0,1fr)); }
+.comparison-stat.probable-stat strong { color:var(--accent-blue); }
+.comparison-category.category-exact-match { color:var(--status-success); background:color-mix(in srgb,var(--status-success) 12%,var(--bg-surface)); }
+.comparison-category.category-probable-match { color:var(--accent-blue); background:color-mix(in srgb,var(--accent-blue) 12%,var(--bg-surface)); }
+.match-confidence { color:var(--accent-blue); font-size:var(--type-xs); }
+.comparison-original-names,.comparison-endpoint-note { color:var(--text-secondary); font-size:var(--type-xs); overflow-wrap:anywhere; }
+.comparison-original-names span { color:var(--text-muted); font-weight:600; }
+.comparison-endpoint-note code { overflow-wrap:anywhere; }
+@media(max-width:740px) {
+  .panel-heading { gap:12px; }
+  .page-heading h1 { font-size:clamp(28px,8vw,36px); }
+  .stat-card small,.activity-main small,.footer,.section-count,.confidence { font-size:11px; }
+}
+@media(max-width:1050px) { .comparison-stat-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+@media(max-width:600px) { .comparison-stat-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(prefers-reduced-motion:reduce) {
+  .stat-card,.workflow-card,.vulnerability-card,.comparison-finding-card { transition:none!important; }
+}
+
+/* Primitive compatibility palette: original component colors live here, not in page CSS. */
+:root {
+  --primitive-color-005e7f4d776e:#d28a4c;
+  --primitive-color-007e5176fcd9:#26394d;
+  --primitive-color-00d33f6d6b87:rgba(8,17,30,.82);
+  --primitive-color-02231445dd95:rgba(170,205,236,.17);
+  --primitive-color-0270f72d1e7c:#93a8b7;
+  --primitive-color-030eb2509d12:#15362f;
+  --primitive-color-03a41f51a337:#a1b0bf;
+  --primitive-color-03f0e6ee36fd:rgba(0,5,15,.3);
+  --primitive-color-047efe8ed705:rgba(92,148,158,.13);
+  --primitive-color-04af25b346df:#7890a8;
+  --primitive-color-0516a6b3451c:#ffe08e;
+  --primitive-color-05de6a36f692:rgba(111,165,206,.075);
+  --primitive-color-0654bab272df:#ffadad;
+  --primitive-color-06dd90245289:#a3b1c0;
+  --primitive-color-06de5cee2c17:#12243966;
+  --primitive-color-082fd5bf458b:#778da1;
+  --primitive-color-0911323efb12:rgba(10,24,40,.72);
+  --primitive-color-095abf987f35:#263b56;
+  --primitive-color-09bfce33315e:rgba(9,22,37,.84);
+  --primitive-color-09dd74427134:#a8bbcc;
+  --primitive-color-09f91a205811:#efc77f;
+  --primitive-color-0a17116e797d:#60e0d6;
+  --primitive-color-0b21dac8bed5:#77899d;
+  --primitive-color-0b46bbb4bb59:#1b1c28;
+  --primitive-color-0c2aa07c26e4:#233a4c;
+  --primitive-color-0c3dcd2cb614:#304054;
+  --primitive-color-0d11d26b3cb1:#91e4ce;
+  --primitive-color-0d1db9d71364:#b3c4d5;
+  --primitive-color-0d923d38199d:rgba(255,255,255,.07);
+  --primitive-color-0f9c6ba96ace:#123039;
+  --primitive-color-0f9e985871ea:#9c9af6;
+  --primitive-color-103283bc09cf:#342b20;
+  --primitive-color-103d8d5548f8:#8c9cb0;
+  --primitive-color-109ce44bee1d:#d4e1ec;
+  --primitive-color-110b1102193e:#4d6074;
+  --primitive-color-11b4a811247e:#314157;
+  --primitive-color-1235b4fe5415:#3c8d8b;
+  --primitive-color-1271c0501569:rgba(123,215,226,.33);
+  --primitive-color-12c61ccaa7d0:rgba(0,4,13,.12);
+  --primitive-color-12d23ad08106:#8499aa;
+  --primitive-color-134768aba2e7:#8bd9ce;
+  --primitive-color-13ea2668f967:#0d1b29;
+  --primitive-color-14c780af9d00:#172638;
+  --primitive-color-150df16d6120:#8ea1b3;
+  --primitive-color-16423276d26f:#b5c5d2;
+  --primitive-color-16639bfea7ba:rgba(0,5,15,.12);
+  --primitive-color-169223d4e950:rgba(17,34,54,.82);
+  --primitive-color-169bbab7f753:#899bae;
+  --primitive-color-16d28d9c0e57:#8499a8;
+  --primitive-color-17728a0736ec:#294c56;
+  --primitive-color-17e8b6381f3f:#b9afff;
+  --primitive-color-18002a1e7cf2:rgba(13,25,40,.86);
+  --primitive-color-186b1f6b8dba:#0b1724;
+  --primitive-color-189e349f2cfc:#030812a8;
+  --primitive-color-191c2636102e:#cbd5df;
+  --primitive-color-1a725a7f3c34:#8da1b5;
+  --primitive-color-1aaf770ca6ff:#0c1b2a;
+  --primitive-color-1ac10b1ee9bc:#7d92a4;
+  --primitive-color-1b20a4da60d2:rgba(0,7,19,.16);
+  --primitive-color-1b364e61f4bd:#1b2938;
+  --primitive-color-1c42c883ab35:rgba(255,255,255,.32);
+  --primitive-color-1cd0179bd730:#1d2b3b;
+  --primitive-color-1dd74998eee9:rgba(19,36,57,.58);
+  --primitive-color-1ddff62e6ebc:#594721;
+  --primitive-color-1de253d85411:#56c9c2;
+  --primitive-color-1e803f0c292b:#8298ab;
+  --primitive-color-1ecb0409622f:rgba(255,138,61,.16);
+  --primitive-color-1ef7f9315602:rgba(255,255,255,.055);
+  --primitive-color-1f10743ce6c6:#68e5d9;
+  --primitive-color-1f6e6d495d0e:#93a7ff;
+  --primitive-color-1f791b37d937:rgba(5,11,22,.82);
+  --primitive-color-1fcea4d7dfe7:#d6a944;
+  --primitive-color-207f05dbcd1e:#10272f;
+  --primitive-color-209ff352844b:rgba(124,244,232,.2);
+  --primitive-color-20efde29b761:#e4edf7;
+  --primitive-color-2163152d7158:rgba(19,39,61,.72);
+  --primitive-color-21b63a431a96:#c6d1df;
+  --primitive-color-220e4e5cf5a1:#101a2a;
+  --primitive-color-22593d146724:#0e1b2a;
+  --primitive-color-2382ec4112e3:#2c535b;
+  --primitive-color-23bc156b95ca:#eaf7ff;
+  --primitive-color-23f217ad71b3:rgba(7,17,30,.79);
+  --primitive-color-248dedc33db9:#0a1521;
+  --primitive-color-24dade9512a3:#22d3ee;
+  --primitive-color-25105f331833:#09142322;
+  --primitive-color-264ccb0b449b:#92a7b8;
+  --primitive-color-2756a052a8b1:#28253b;
+  --primitive-color-277b53a00294:#557ac3;
+  --primitive-color-2798f3e3ed7c:#0c1928;
+  --primitive-color-27c5b68821dc:rgba(91,140,255,.04);
+  --primitive-color-27f101291bc0:#ffffff06;
+  --primitive-color-27f277a72463:#45c6bb18;
+  --primitive-color-28f1f786ea5e:#091421;
+  --primitive-color-29059ec4fa70:rgba(172,218,239,.13);
+  --primitive-color-297cb013e36b:rgba(21,42,66,.84);
+  --primitive-color-2a0bd1c4d584:#59d7d070;
+  --primitive-color-2ca2d75f94e3:#b4e9e3;
+  --primitive-color-2cd345c231ff:#66d1c4;
+  --primitive-color-2d2e2293cdc4:#101d2a;
+  --primitive-color-2ed3367aa626:rgba(255,255,255,.045);
+  --primitive-color-2f2835ef64c6:rgba(34,211,238,.13);
+  --primitive-color-2f8588c60f67:#8497aa;
+  --primitive-color-2fe412efaa85:#a59bff;
+  --primitive-color-2fe92c4112ba:#49aaa6;
+  --primitive-color-300fb1f89cae:#26384a;
+  --primitive-color-303259fc48fd:rgba(10,23,39,.78);
+  --primitive-color-308c4f10d811:#121b3a;
+  --primitive-color-311b73925b17:rgba(255,77,106,.16);
+  --primitive-color-3138b3a47f7d:#45c6bb16;
+  --primitive-color-3157aed406eb:rgba(156,199,232,.065);
+  --primitive-color-3158fa615239:rgba(34,211,238,.28);
+  --primitive-color-320b4539ec04:rgba(5,15,28,.66);
+  --primitive-color-3238a1b24479:#a4b3c2;
+  --primitive-color-32a91c157ffe:#132a39;
+  --primitive-color-33fd1906cbfe:#0002;
+  --primitive-color-342c2d866cee:#101e2f;
+  --primitive-color-347b9d35e9fb:#788da2;
+  --primitive-color-34be441889a6:#42b9b51f;
+  --primitive-color-34c996fc4d7b:#70464b;
+  --primitive-color-360aa70d7869:#02071155;
+  --primitive-color-36a8743e294f:#341e27;
+  --primitive-color-37b5e375ef30:#8193a7;
+  --primitive-color-388f4e056d53:#ffb1b1;
+  --primitive-color-38bb9bdf6664:#77b9ff;
+  --primitive-color-38f47f67fa4e:#e5edf5;
+  --primitive-color-3905f8da6b00:#6e8094;
+  --primitive-color-39a3d8da2629:#ff9dab;
+  --primitive-color-39c78a7844f8:#f3c77e;
+  --primitive-color-3a0e8aed58c6:#f5c451;
+  --primitive-color-3b2954e6c20f:#61d9bd88;
+  --primitive-color-3ba46c94e131:#f3c96f;
+  --primitive-color-3bcd24f11d85:#5b8cff;
+  --primitive-color-3bdf6c7a259b:#46d2c8;
+  --primitive-color-3c144c353bda:#83a9ff;
+  --primitive-color-3cfd69311e95:rgba(255,255,255,.4);
+  --primitive-color-3dba0dc24fb6:#04141d;
+  --primitive-color-3e44f5827909:#28b9b344;
+  --primitive-color-3e6229ee4ac0:#8397aa;
+  --primitive-color-3e9d601ef694:rgba(32,57,82,.72);
+  --primitive-color-3f4e4440d5b7:#10262f;
+  --primitive-color-41a77b450abf:#9be2db;
+  --primitive-color-42274c267b74:#102832;
+  --primitive-color-43cef2c713d6:#8edbd4;
+  --primitive-color-44ad509f2825:#cad5e0;
+  --primitive-color-4566085eb094:#0003;
+  --primitive-color-45af7a65e86a:#4ad2c566;
+  --primitive-color-46aac965d0e9:#47d8cf55;
+  --primitive-color-471c6ddd7c10:#2b455d;
+  --primitive-color-473e591f3775:#693e45;
+  --primitive-color-4818277fa253:rgba(2,8,17,.66);
+  --primitive-color-4866bb46e377:#0004;
+  --primitive-color-4871c9aa2401:#9fc0ff;
+  --primitive-color-49168815c48b:#ffc0c2;
+  --primitive-color-49ac0acc6196:#58d8d0;
+  --primitive-color-49c518fecf5e:#3f6679;
+  --primitive-color-49fca0779d79:#3b2d20;
+  --primitive-color-4a7f5157aead:#a9bece;
+  --primitive-color-4be491b44d99:#102923;
+  --primitive-color-4db169f05b6e:#5d87e4;
+  --primitive-color-4dc406bf0869:#1a2a40;
+  --primitive-color-504cc18a7543:#15352f;
+  --primitive-color-50867cd75df1:#edc47c;
+  --primitive-color-508e0e37dd46:#60e0d6aa;
+  --primitive-color-50c1f28cddbd:#112a29;
+  --primitive-color-51521f0a0a35:#312817;
+  --primitive-color-51d796cf56a2:#68d9cf;
+  --primitive-color-51f13817f795:#081421;
+  --primitive-color-522274d21dd5:#a7c6df16;
+  --primitive-color-5227f106c133:#c2cede;
+  --primitive-color-527e8dcf986f:#8fa2b5;
+  --primitive-color-53490bd57653:#f5fbff;
+  --primitive-color-54746ac9021b:#a8c2ff;
+  --primitive-color-55737b174ead:#8798ab;
+  --primitive-color-55850edaa3e8:#9aacbd;
+  --primitive-color-5658a929599c:#417a7d;
+  --primitive-color-574dd4b2573d:#0b2930;
+  --primitive-color-58f0b198e0cd:#8b5960;
+  --primitive-color-5982934a1439:#9eb4ce;
+  --primitive-color-5a3984f49e8a:#2c4055;
+  --primitive-color-5ad94503d903:#101b2b;
+  --primitive-color-5b0a33ebcfc2:#c6f3ef;
+  --primitive-color-5b354d3da7e5:rgba(170,205,236,.13);
+  --primitive-color-5c08b5ecf9f0:#02071127;
+  --primitive-color-5c8842937341:#9badc0;
+  --primitive-color-5cf292276786:#7fe0cd;
+  --primitive-color-5e7dcf7f70dc:#123139;
+  --primitive-color-5ede7508c7c7:#5f7184;
+  --primitive-color-5f1cd4273551:#4ade80;
+  --primitive-color-5fa40aa849a2:#e9f1f9;
+  --primitive-color-5fd0991ae044:#25433d;
+  --primitive-color-5fe97382298b:#182b46;
+  --primitive-color-60959a4017f9:rgba(91,140,255,.24);
+  --primitive-color-60c5622b563b:#0e1c29;
+  --primitive-color-60de58f3860a:rgba(45,212,191,.09);
+  --primitive-color-618934efdcc9:#8ddbd1;
+  --primitive-color-61ed43713738:#062027;
+  --primitive-color-62664a09fdbb:#0b1a28;
+  --primitive-color-62a581fdde4f:#101e2c;
+  --primitive-color-6349be78e3c5:#a8c4d8;
+  --primitive-color-64479f70cef7:#0a1522;
+  --primitive-color-65b60efe4977:rgba(18,36,56,.82);
+  --primitive-color-65bd6b6dd781:#ff8d9618;
+  --primitive-color-65d4ea58f49b:rgba(45,212,191,.2);
+  --primitive-color-666f4de279ea:rgba(109,151,255,.19);
+  --primitive-color-667c91750702:#93a7b8;
+  --primitive-color-66d50e2964b6:#24b9bf;
+  --primitive-color-67673245888f:#b2c6d7;
+  --primitive-color-6899b87127b8:#314257;
+  --primitive-color-689a561646ce:#8de7e0;
+  --primitive-color-68ec93c9f3d8:#834c52;
+  --primitive-color-6954d67760f5:#7d91a5;
+  --primitive-color-6963a9148622:#72c9ca;
+  --primitive-color-6a3a58833c39:#8da0b4;
+  --primitive-color-6b05b48023ed:#a8c5ff;
+  --primitive-color-6c8e2f8f9b7f:#b6c9dc;
+  --primitive-color-6cce432a6e53:#8296a9;
+  --primitive-color-6cf393e9fb4c:#91a3b4;
+  --primitive-color-6d790e1cf19e:#15202b;
+  --primitive-color-6ed3f9ef7a33:#293d52;
+  --primitive-color-6f73e3e970e9:#0d1a28;
+  --primitive-color-701d12be8233:#8799ad;
+  --primitive-color-705d1caf1eb5:rgba(174,211,244,.11);
+  --primitive-color-70c2068f85c5:#d5a75e;
+  --primitive-color-72277f7bf41a:#ff9c9c;
+  --primitive-color-724d3af1ad8e:rgba(157,221,255,.24);
+  --primitive-color-726855714445:#57d9d044;
+  --primitive-color-7326a401fa0c:#1b3041;
+  --primitive-color-7331a0b224e7:#9bacc0;
+  --primitive-color-733a2ff5adaa:rgba(0,0,0,.12);
+  --primitive-color-734357eb389c:#102338;
+  --primitive-color-73506ef30364:#88d9ce;
+  --primitive-color-7376caec52f3:rgba(9,21,36,.76);
+  --primitive-color-74347802fa1c:#101b31;
+  --primitive-color-74355751ff94:#2a171d;
+  --primitive-color-74f6627df779:#89d9bd;
+  --primitive-color-753d388c2ab7:rgba(34,211,200,.17);
+  --primitive-color-75c42cede573:rgba(10,23,39,.68);
+  --primitive-color-761c9a741e06:rgba(7,18,32,.94);
+  --primitive-color-764418f45360:#9cafc1;
+  --primitive-color-76cf7ee058a1:rgba(162,194,223,.2);
+  --primitive-color-76d3a95d60ce:#281a23;
+  --primitive-color-76da0cfb5fe9:rgba(83,183,181,.14);
+  --primitive-color-787529e7543a:#879aaf;
+  --primitive-color-78ff61c94810:#172536;
+  --primitive-color-79632457f524:#10252e;
+  --primitive-color-79f2e0da8494:rgba(255,255,255,.09);
+  --primitive-color-7b0b12c150bf:#344964;
+  --primitive-color-7b9351f39052:#23b5ad;
+  --primitive-color-7b9afcb997c0:#36b9b1;
+  --primitive-color-7c3f81838f98:#dbe5ef;
+  --primitive-color-7ca0d12e2f2f:#51d3a515;
+  --primitive-color-7cee04ddfcd7:#398c8c;
+  --primitive-color-7d0a177d587d:#ff8a93;
+  --primitive-color-7d34a50456a1:#80b8a8;
+  --primitive-color-7d36125c5118:#29181e;
+  --primitive-color-7d64a9721c4b:#49371b;
+  --primitive-color-7e3ba8bef515:#4bbdb5;
+  --primitive-color-7e54bebc96c2:#b5fff4;
+  --primitive-color-7e80279aabe4:#92aaff;
+  --primitive-color-7f1a9cbeac22:#12333c;
+  --primitive-color-7f392b974839:#16352f;
+  --primitive-color-801443b02146:#203247;
+  --primitive-color-809fcf65d87f:#62dbd0;
+  --primitive-color-8110a589360a:#f1cd7d;
+  --primitive-color-81ef715e3434:#000;
+  --primitive-color-825362c417c2:rgba(94,239,226,.23);
+  --primitive-color-82a9e3842fa5:#28b9b330;
+  --primitive-color-82f89271df8a:#63768c;
+  --primitive-color-83289457fc2f:rgba(5,11,22,.72);
+  --primitive-color-838c63e98a3c:#1c303b;
+  --primitive-color-8555f1a51ace:#f0c77c;
+  --primitive-color-8634458de485:#0c1927;
+  --primitive-color-8677d1b8bda1:rgba(9,22,37,.72);
+  --primitive-color-869c1009aae9:rgba(25,122,139,.25);
+  --primitive-color-86f38fc2044c:#91a4b7;
+  --primitive-color-87298c577820:#c5d2df;
+  --primitive-color-880d5972be0c:#382d1c;
+  --primitive-color-88b27340f8cb:#0d1b2a;
+  --primitive-color-894d90dcb4f2:#7e92a7;
+  --primitive-color-89dbc15b2401:#9aabbc;
+  --primitive-color-8a8409935eb9:#02071120;
+  --primitive-color-8a87eb956d33:#102032;
+  --primitive-color-8b2d06cba53a:#b9fff4;
+  --primitive-color-8b42cfca8024:#aebdca;
+  --primitive-color-8c0d9e16a451:#708398;
+  --primitive-color-8caa693a1d6f:rgba(255,255,255,.05);
+  --primitive-color-8cb8f3913519:#293c4b;
+  --primitive-color-8cd7a03faa1a:#8da1b4;
+  --primitive-color-8d86768016bc:#b78c43;
+  --primitive-color-8e8a08379924:#23404b;
+  --primitive-color-8e8bb4be47c7:#6e8194;
+  --primitive-color-8ecac53a367c:#1f5960;
+  --primitive-color-8f0c0298cea3:#c89da2;
+  --primitive-color-8f5ceb0c61c4:#8799ab;
+  --primitive-color-8f642f6f7178:#8cf0ad;
+  --primitive-color-92141cadf712:#0c1826;
+  --primitive-color-927760abb490:#cde0ee;
+  --primitive-color-9281f1de052e:rgba(0,5,15,.34);
+  --primitive-color-93a6374d8286:#93a4b7;
+  --primitive-color-943d4c33922f:#90b5ff;
+  --primitive-color-95f8353b636b:#112a35;
+  --primitive-color-960ec3008af9:rgba(15,47,63,.72);
+  --primitive-color-963c29e418e2:#dcebf5;
+  --primitive-color-969b7eba8462:#0b1723;
+  --primitive-color-96cbe32c6751:rgba(9,21,36,.78);
+  --primitive-color-96d779167dfb:#8298a8;
+  --primitive-color-9738fee774b7:#29425b;
+  --primitive-color-973948af9d1e:#ffcbce;
+  --primitive-color-97bf3c6fa77a:#28434c;
+  --primitive-color-98136c113348:#08131ff2;
+  --primitive-color-99882f193eed:#56ddd208;
+  --primitive-color-9abfe81370ff:#69ded4;
+  --primitive-color-9ae557f19306:#80d8cc;
+  --primitive-color-9b2e212982a4:#142131;
+  --primitive-color-9b3c20ddeaa1:#07111e;
+  --primitive-color-9bac6c60b655:#b6c6d6;
+  --primitive-color-9c674091d6c0:#96aabc;
+  --primitive-color-9caea77c4ce6:#1e2a38;
+  --primitive-color-9db1d89e83c5:#285953;
+  --primitive-color-9e336501a3b3:#a7c6df11;
+  --primitive-color-9ed89f8e10d9:#8396a9;
+  --primitive-color-9f2ebf4799d3:#2e5a60;
+  --primitive-color-9f6eb1004272:#56ddd2;
+  --primitive-color-9f93bba25397:#e6b25e66;
+  --primitive-color-9fe331a26a8e:#bac7d4;
+  --primitive-color-a0146d659a50:rgba(0,5,15,.14);
+  --primitive-color-a01ac292740a:#101e2d;
+  --primitive-color-a053d8ca1280:#71434a;
+  --primitive-color-a057927a6987:#89acb3;
+  --primitive-color-a0af1dc3702f:#a3c4ff;
+  --primitive-color-a1134d5629c4:#9fb2c2;
+  --primitive-color-a12ea5aa4232:#71899f;
+  --primitive-color-a159c48a094f:rgba(91,140,255,.08);
+  --primitive-color-a18ab817df49:#06161c;
+  --primitive-color-a1d0f6083bde:#a7c9dd0d;
+  --primitive-color-a23502b6b7e2:#252440;
+  --primitive-color-a25d745a20c3:#a8b6c4;
+  --primitive-color-a31210b235bf:#3c7779;
+  --primitive-color-a350d30b7e16:#355169;
+  --primitive-color-a3697194f677:rgba(18,35,56,.76);
+  --primitive-color-a38d5376b3b4:#301c24;
+  --primitive-color-a409d5b5d883:#a8b8c7;
+  --primitive-color-a653bec79e70:rgba(65,73,151,.17);
+  --primitive-color-a6f4ef854730:rgba(45,212,191,.11);
+  --primitive-color-a731c10aaab5:#3c291d;
+  --primitive-color-a78f3be5a9c8:#c4d4e7;
+  --primitive-color-a7bb08e3ae32:#3bd8d0;
+  --primitive-color-a7cba9ee8eed:rgba(8,23,41,.88);
+  --primitive-color-a7de1424a665:#14293a;
+  --primitive-color-a83fd7efa6bf:rgba(20,111,126,.2);
+  --primitive-color-a8a81093a02b:rgba(34,211,238,.055);
+  --primitive-color-a94402117de6:#101e2b;
+  --primitive-color-a97da2f4b7e2:#0f1b2e;
+  --primitive-color-a9a413ce1835:#08111e;
+  --primitive-color-a9b568b0a0ac:rgba(170,205,236,.14);
+  --primitive-color-a9bdb3669743:#ffbd79;
+  --primitive-color-aa1633b56fae:#677a8d;
+  --primitive-color-aa970572437f:rgba(170,205,236,.1);
+  --primitive-color-ab95609e6564:#172a37;
+  --primitive-color-abc55f9bee61:#07111ee8;
+  --primitive-color-ac798110acc2:#0a1424;
+  --primitive-color-ad155bdfb03f:rgba(16,38,58,.38);
+  --primitive-color-ae13bc855643:rgba(0,5,15,.16);
+  --primitive-color-ae6197559177:#91a4b8;
+  --primitive-color-aeeb99da13d4:#b9c8d4;
+  --primitive-color-aef8fa8cb558:#d0dbe4;
+  --primitive-color-af71ef844868:#ffffff0a;
+  --primitive-color-afbf4cfbb4ea:#91a1b4;
+  --primitive-color-afdbdb1593ee:#ffc1c4;
+  --primitive-color-b00cecff3b3f:#eaf2ff;
+  --primitive-color-b01917724975:#acc8e018;
+  --primitive-color-b02a494d29e4:#14233a;
+  --primitive-color-b044d2955122:#839bfa;
+  --primitive-color-b1a498097a9e:#101f2d;
+  --primitive-color-b2a5212373c3:#07101e;
+  --primitive-color-b2b321e51a85:#0d202a;
+  --primitive-color-b2e6527ed51a:#687a8f;
+  --primitive-color-b31be7878f1c:#8194a8;
+  --primitive-color-b3c55ab61032:#5cd5cd;
+  --primitive-color-b4586e36c83c:#27504c;
+  --primitive-color-b67862251bb3:#45d5ce17;
+  --primitive-color-b75307479aa9:#b6ccdc;
+  --primitive-color-b76cb38f0d96:#1c2b3b;
+  --primitive-color-b7a21f205b51:#103039;
+  --primitive-color-b88497654dbd:#45d1c7;
+  --primitive-color-b90af8e6c6cf:#b1e8d9;
+  --primitive-color-b98bf8b239c2:#243a4d;
+  --primitive-color-b9fe7d04b7f7:rgba(90,224,220,.34);
+  --primitive-color-ba44ffb23aaf:#82dfcc;
+  --primitive-color-ba45fbe19878:#d6e2ed;
+  --primitive-color-ba63d26643da:#344559;
+  --primitive-color-bc46b939754b:#e9f1fa;
+  --primitive-color-bcacbddf90f2:#91d6c9;
+  --primitive-color-bcb95d45bf98:rgba(171,204,232,.105);
+  --primitive-color-bd29696598d5:#24585b;
+  --primitive-color-bd2ff40fa3b3:#0e1b2bfa;
+  --primitive-color-bd4984d2121a:rgba(245,196,81,.15);
+  --primitive-color-bdb40351f20e:#0006;
+  --primitive-color-bdd2737d98f7:#c7d5e3;
+  --primitive-color-bddb7e9405c4:#101f2a;
+  --primitive-color-bde78949d975:#778ca1;
+  --primitive-color-be80a66555c4:#8194a7;
+  --primitive-color-bf9c2f95c242:#44d6cf27;
+  --primitive-color-bfaf1c34afd0:#5bd8cf3d;
+  --primitive-color-bfe771609884:#25505a;
+  --primitive-color-c09402d667d2:#75899d;
+  --primitive-color-c0c2d245b285:#1b2c46;
+  --primitive-color-c1b228124289:#56ddd217;
+  --primitive-color-c201d2dab2c4:rgba(255,255,255,.08);
+  --primitive-color-c2592770a608:rgba(176,218,237,.2);
+  --primitive-color-c30221c61a33:#c2d1df;
+  --primitive-color-c3313875dc41:#f2ce77;
+  --primitive-color-c3735d0db40d:rgba(45,212,191,.12);
+  --primitive-color-c432b032dec7:#8ea0b3;
+  --primitive-color-c51fb1bbece1:#ffb47d;
+  --primitive-color-c58ead729f06:rgba(116,231,220,.33);
+  --primitive-color-c7197a487476:#45c6bb12;
+  --primitive-color-c72403622f93:#d5dde5;
+  --primitive-color-c78a2313905a:#32465d;
+  --primitive-color-c81f1f4692ce:#173047;
+  --primitive-color-c99826ac798b:rgba(0,5,15,.28);
+  --primitive-color-caa35ff2d028:#6c97ff;
+  --primitive-color-cac796b53ef0:#203349;
+  --primitive-color-cb018bd340a1:#091522;
+  --primitive-color-cbf81fb91ec7:rgba(7,20,34,.82);
+  --primitive-color-cc0f25d3d9b8:#ffb5b7;
+  --primitive-color-cc39a80166b1:#71859a;
+  --primitive-color-ccc3c7177570:#122b36;
+  --primitive-color-cce657678a44:#1a2a39;
+  --primitive-color-cd79cee4878f:#112033;
+  --primitive-color-ce2a0aadf2a7:#8ee5dc;
+  --primitive-color-ce68e950942e:#d9f8f4;
+  --primitive-color-cf0657cd636e:rgba(83,222,218,.38);
+  --primitive-color-cf0fcef5c58f:rgba(37,211,207,.12);
+  --primitive-color-cf7fc7641bec:rgba(170,205,236,.22);
+  --primitive-color-d09cef189547:#91a6b8;
+  --primitive-color-d0d89f78c4c7:#e6b25e;
+  --primitive-color-d104d4deb5f3:rgba(255,255,255,.19);
+  --primitive-color-d14401fb18d6:#28464e;
+  --primitive-color-d1637f9f4e52:#a7b7c6;
+  --primitive-color-d1a114e8c042:rgba(170,205,236,.105);
+  --primitive-color-d1db88e481d6:rgba(88,216,208,.55);
+  --primitive-color-d1de816ed401:#75889c;
+  --primitive-color-d226588f42ba:#132737;
+  --primitive-color-d346a0d4c1d0:#10231f;
+  --primitive-color-d36c17d61d18:#8196af;
+  --primitive-color-d3856da720df:#253b4e;
+  --primitive-color-d3bdf7449f7e:rgba(13,27,41,.94);
+  --primitive-color-d487107a76aa:#17283a;
+  --primitive-color-d492aae198d2:#f1f5f8;
+  --primitive-color-d4e271b20867:#14303b;
+  --primitive-color-d5af6df1e913:#c1cfdd;
+  --primitive-color-d673c7e29e0c:#72859a;
+  --primitive-color-d7c7116ca829:#0c1825;
+  --primitive-color-d7dba5bfa454:#0a1725f7;
+  --primitive-color-d91b1fedd187:#234854;
+  --primitive-color-d958a0577a32:rgba(91,140,255,.16);
+  --primitive-color-d95eddc5ce21:#92b9ff;
+  --primitive-color-da29575cf95e:#112f3b;
+  --primitive-color-daa9816324e8:#20334a;
+  --primitive-color-dac6ec5bc1d9:#8094a8;
+  --primitive-color-dbd1b6caf6c9:#142e42;
+  --primitive-color-dbdd4efb2f46:rgba(45,212,191,.65);
+  --primitive-color-dc1adfef6279:#e8eff8;
+  --primitive-color-dc74458ce2fe:#58d8d066;
+  --primitive-color-dc90475130e9:#91a7b9;
+  --primitive-color-ddb65cdea3e8:#a8c8e014;
+  --primitive-color-ddb900b6c183:#223349;
+  --primitive-color-de0c2b94c626:#7f95b0;
+  --primitive-color-de178a6c11f3:#95a7b9;
+  --primitive-color-de5563e23cfb:#0a1623;
+  --primitive-color-de65157034d7:#0b1926;
+  --primitive-color-debdd59ff13c:rgba(13,27,45,.68);
+  --primitive-color-df5b423becd9:#29455b;
+  --primitive-color-df9f43c8c322:#286164;
+  --primitive-color-dfd5282bb449:#ff4d6a;
+  --primitive-color-dfe798881e67:#56ddd24a;
+  --primitive-color-e00f5cef4825:#050b16;
+  --primitive-color-e03a47380edc:#b9d4e8;
+  --primitive-color-e08de713877c:#fff;
+  --primitive-color-e09304913119:rgba(34,211,238,.23);
+  --primitive-color-e0a2ae4e08ee:rgba(24,46,68,.74);
+  --primitive-color-e13758eab7ed:#d6e5ef;
+  --primitive-color-e1381c231456:#ffc08d;
+  --primitive-color-e162705415a3:#adc9e012;
+  --primitive-color-e1e21e7ad98e:#102a33;
+  --primitive-color-e2370e31cd52:rgba(9,20,36,.25);
+  --primitive-color-e335f2d13ff5:#9aabba;
+  --primitive-color-e42521c4cac2:#4ad4ce15;
+  --primitive-color-e4fafd4cc07e:#d25767;
+  --primitive-color-e56afd83c3e1:rgba(255,255,255,.13);
+  --primitive-color-e572f90cc579:#398b87;
+  --primitive-color-e59506ee98b0:#6fd4c3;
+  --primitive-color-e6010497148d:#b5c2d1;
+  --primitive-color-e685d176f298:#56ddd205;
+  --primitive-color-e6d17d7eb458:#38495a;
+  --primitive-color-e6fc17beffff:#0d1927;
+  --primitive-color-e7a26c3e6939:#29404b;
+  --primitive-color-e81116d43823:#101d2b;
+  --primitive-color-e81154c9c6a0:#25233c;
+  --primitive-color-e8df37d67088:#24374b;
+  --primitive-color-e8e93334bdca:#bfccd8;
+  --primitive-color-ea89d5967154:#123036;
+  --primitive-color-ea9f718fea83:#697d91;
+  --primitive-color-eb0b40a959d2:#091725ed;
+  --primitive-color-eb2ef478d760:#2a3b50;
+  --primitive-color-ebd32d28594f:#44d6cf13;
+  --primitive-color-ec00223ae4b9:#4057c9;
+  --primitive-color-ec411c18a073:#0e1c2b;
+  --primitive-color-ec7270221df4:#79e4d9;
+  --primitive-color-ecb0ad265ed7:#0d1928;
+  --primitive-color-edaa7da56bea:#3a2028;
+  --primitive-color-eeac2e9cc61c:#0c192933;
+  --primitive-color-ef2af972bced:#45c6bb0a;
+  --primitive-color-efe2b6aedd40:#9aabbd;
+  --primitive-color-efe2cbcb901d:#ffb27e;
+  --primitive-color-f073c8018fd4:#61d9bd;
+  --primitive-color-f0bba0e5c3c6:#98d9c5;
+  --primitive-color-f119fec91366:#88d8cd;
+  --primitive-color-f1acdd5592df:rgba(34,211,200,.23);
+  --primitive-color-f1b2bf2b93df:#a7bbd2;
+  --primitive-color-f21964622d73:#efbb72;
+  --primitive-color-f22a0aea04b1:#4ad2c5;
+  --primitive-color-f24879a0e7ef:#0c1b27;
+  --primitive-color-f310c836ca6b:#f6d47e;
+  --primitive-color-f3833f6cd14d:#101f30;
+  --primitive-color-f3c1000d5e68:#e1e9f1;
+  --primitive-color-f40f99fc0a1c:#284052;
+  --primitive-color-f4162bc4e46c:#79bbff;
+  --primitive-color-f46432887a2a:#392f1e;
+  --primitive-color-f489b4543856:rgba(74,222,128,.14);
+  --primitive-color-f4fa05662f6d:#26364a;
+  --primitive-color-f51e31b57516:#263247;
+  --primitive-color-f56453b82d59:#f0b0b4;
+  --primitive-color-f5aa8721a589:#acc4d6;
+  --primitive-color-f6b48cc20605:rgba(16,32,51,.82);
+  --primitive-color-f6c7898027aa:#66798d;
+  --primitive-color-f71b99f4e4ad:#08152266;
+  --primitive-color-f72170644b7b:#c1d2dc;
+  --primitive-color-f752b1a7b75a:#c5d3df;
+  --primitive-color-f7795a5b619a:#a5b3c1;
+  --primitive-color-f7cb60fdc6cd:#ffc2c3;
+  --primitive-color-f7e130818183:#bdfaf1;
+  --primitive-color-f7fde6fc934a:#2b3a4e;
+  --primitive-color-f80047a7d528:rgba(142,168,194,.12);
+  --primitive-color-f80ab45ca779:#0008;
+  --primitive-color-f84209a226be:#8294a8;
+  --primitive-color-f8974e214e2a:#15372f;
+  --primitive-color-f8a66e0f67fd:#f7fffe;
+  --primitive-color-f8cdbb3e077e:#112435;
+  --primitive-color-f8e4aa33ece5:#7c90a5;
+  --primitive-color-f9255fb02f3c:#ff8a3d;
+  --primitive-color-f9b097936cc8:#081321;
+  --primitive-color-f9fb6f956b91:#a5c5dc18;
+  --primitive-color-f9ffb1fbdcf9:#2dd4bf;
+  --primitive-color-fac229675046:#10262e;
+  --primitive-color-fb11f4642fd2:#28535a;
+  --primitive-color-fbff38dd39a8:#13313d70;
+  --primitive-color-fd2eeb6dbeeb:#75a4a9;
+  --primitive-color-fd3259d37c88:rgba(255,255,255,.15);
+  --primitive-color-fd9a4759c3cc:#b2d2c8;
+  --primitive-color-fda86575735b:#27545a;
+  --primitive-color-fe88097847fc:#0207113d;
+  --primitive-color-fe8829c84e0c:#1a2a3d;
+  --primitive-color-ff60684d4b9d:#5bd8cf40;
+  --primitive-color-ffa335ccf1a2:rgba(91,140,255,.09);
+}

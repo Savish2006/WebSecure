@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>WebSecure UI Kit</title>
+  <script>(function(){try{var t=localStorage.getItem('websecure-theme');document.documentElement.dataset.theme=['dark','light','system'].includes(t)?t:'dark'}catch(_){document.documentElement.dataset.theme='dark'}})();</script>
+  <link rel="stylesheet" href="css/tokens.css">
+  <style>
+    body{font-family:var(--font-ui);max-width:1180px;margin:auto;padding:32px 22px 60px;color:var(--text-primary);background:var(--bg-app)}
+    .kit-head{display:flex;justify-content:space-between;align-items:center;gap:20px;margin-bottom:34px}
+    .kit-head h1{font:600 clamp(30px,5vw,48px)/1.08 var(--font-display);letter-spacing:-1.8px;margin:0}
+    .kit-head p{color:var(--text-secondary)}
+    .kit-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+    .kit-card{border:1px solid var(--border-subtle);border-radius:var(--radius-lg);padding:20px;background:var(--card-bg);box-shadow:var(--shadow-md)}
+    .kit-card h2{font:600 16px var(--font-display);margin:0 0 16px}
+    .swatches{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+    .swatch{min-height:58px;border-radius:10px;padding:9px;font:11px var(--font-code);border:1px solid var(--border-subtle);display:flex;align-items:end}
+    .btn-row,.badge-row{display:flex;flex-wrap:wrap;gap:8px}
+    .sample-button{border:1px solid var(--border-strong);border-radius:12px;padding:10px 14px;background:var(--bg-raised);color:var(--text-primary);font-weight:600}
+    .sample-button.primary{background:var(--btn-primary-bg);color:var(--btn-primary-text)}
+    .sample-input{width:100%;height:40px;border:1px solid var(--border-strong);border-radius:10px;background:var(--input-bg);color:var(--text-primary);padding:0 12px}
+    .sample-table{width:100%;border-collapse:collapse}
+    .sample-table td,.sample-table th{text-align:left;padding:9px;border-bottom:1px solid var(--border-subtle);color:var(--text-secondary)}
+    .sample-table tr:hover{background:var(--table-row-hover)}
+    .sample-alert{padding:12px;border:1px solid color-mix(in srgb,var(--status-warning) 30%,transparent);background:color-mix(in srgb,var(--status-warning) 11%,var(--bg-surface));border-radius:12px;color:var(--text-primary)}
+    .sample-code{padding:12px;border-radius:10px;background:var(--bg-inset);color:var(--text-secondary);font:12px/1.6 var(--font-code);overflow:auto}
+    .kit-select{border:1px solid var(--border-strong);border-radius:999px;background:var(--input-bg);color:var(--text-primary);padding:8px 12px}
+    @media(max-width:520px){body{padding:20px 14px}.kit-head{align-items:flex-start;flex-direction:column}}
+  </style>
+</head>
+<body>
+  <header class="kit-head"><div><p>WEBSECURE AI · DESIGN SYSTEM</p><h1>Midnight Aurora</h1><p>Semantic tokens and shared interface components.</p></div><label>Theme <select class="kit-select" id="kit-theme"><option value="dark">Dark</option><option value="light">Light</option><option value="system">System</option></select></label></header>
+  <main class="kit-grid">
+    <section class="kit-card"><h2>Palette</h2><div class="swatches"><div class="swatch" style="background:var(--bg-app)">App</div><div class="swatch" style="background:var(--bg-surface)">Surface</div><div class="swatch" style="background:var(--bg-raised)">Raised</div><div class="swatch" style="background:var(--accent);color:var(--btn-primary-text)">Accent</div><div class="swatch" style="background:var(--chart-1);color:white">Chart 1</div><div class="swatch" style="background:var(--chart-2);color:white">Chart 2</div></div></section>
+    <section class="kit-card"><h2>Type</h2><p style="font:600 24px var(--font-display);color:var(--text-primary)">Security, clearly.</p><p style="font:14px/1.7 var(--font-ui)">Readable body copy uses semantic secondary text.</p><code style="font:12px var(--font-code)">X-Content-Type-Options: nosniff</code></section>
+    <section class="kit-card"><h2>Buttons & badges</h2><div class="btn-row"><button class="sample-button primary">Primary action</button><button class="sample-button">Secondary</button></div><div class="badge-row" style="margin-top:18px"><span class="severity severity-critical">Critical</span><span class="severity severity-high">High</span><span class="severity severity-medium">Medium</span><span class="severity severity-low">Low</span><span class="pill status-completed">Completed</span></div></section>
+    <section class="kit-card"><h2>Fields</h2><label for="sample-input">Website URL</label><input id="sample-input" class="sample-input" placeholder="https://localhost:5000"></section>
+    <section class="kit-card"><h2>Table & alert</h2><table class="sample-table"><thead><tr><th>Check</th><th>Status</th></tr></thead><tbody><tr><td>Security headers</td><td>Observed</td></tr><tr><td>Cookie flags</td><td>Review</td></tr></tbody></table><p class="sample-alert" style="margin-top:14px">Authorization scope is required before scanning.</p></section>
+    <section class="kit-card"><h2>Card & code</h2><pre class="sample-code">query = "SELECT * FROM users WHERE id = ?"; cursor.execute(query, (user_id,))</pre></section>
+  </main>
+  <script>const select=document.querySelector('#kit-theme');select.value=document.documentElement.dataset.theme;select.addEventListener('change',()=>{const value=select.value;document.documentElement.dataset.theme=value;try{localStorage.setItem('websecure-theme',value)}catch(_){}});</script>
+</body></html>

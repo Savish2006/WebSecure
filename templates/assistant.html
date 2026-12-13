@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block title %}Gemini AI Assistant · WebSecure AI{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/assistant.css', v=asset_version('css/assistant.css')) }}">{% endblock %}
+{% block content %}
+<section class="page-heading assistant-heading">
+  <div><span class="eyebrow">INTELLIGENCE · GEMINI</span><h1>AI Assistant</h1><p>Practical, defensive cybersecurity guidance powered by Google Gemini.</p></div>
+  <span class="assistant-model-chip">{{ model }}</span>
+</section>
+
+<div class="assistant-status alert d-flex align-items-start gap-3 {% if gemini_status.ready %}is-ready{% else %}is-offline{% endif %}" role="status">
+  <span class="assistant-status-dot"></span><div><strong>{{ gemini_status.title or gemini_status.message }}</strong><p>{{ gemini_status.message }}</p></div>
+</div>
+
+{% if not scans %}<div class="assistant-scan-note"><span>◇</span><p>No completed scans yet. Complete an authorized scan to ask about its findings. General cybersecurity and coding questions are available now.</p><a href="{{ url_for('main.new_scan') }}">Start a scan →</a></div>{% endif %}
+
+<div class="assistant-workspace">
+  <aside class="assistant-history panel" aria-label="Chat history">
+    <div class="assistant-history-head"><h2>Your chats</h2><a class="assistant-new-chat" href="{{ url_for('main.assistant') }}" title="New conversation" aria-label="New conversation">＋</a></div>
+    <nav class="assistant-chat-list">
+      {% for item in conversations %}<a class="assistant-chat-link {% if conversation_id == item.id %}active{% endif %}" href="{{ url_for('main.assistant', conversation_id=item.id) }}"><span>◷</span><span>{{ item.title }}</span></a>{% else %}<p class="assistant-history-empty">Your conversations will appear here.</p>{% endfor %}
+    </nav>
+    <div class="assistant-local-note"><span>◈</span><p>Gemini processes your question. Chat history is saved in this app’s per-user database.</p></div>
+  </aside>
+
+  <section class="assistant-chat panel" aria-label="Chat with WebSecure AI">
+    <header class="assistant-chat-head"><div><h2>{% if conversation %}{{ conversation.title }}{% else %}New conversation{% endif %}</h2><p>Do not send passwords, tokens or other secrets.</p></div><button class="assistant-clear" type="button" id="clear-chat" {% if not conversation_id %}disabled{% endif %}>Clear conversation</button></header>
+    <div class="assistant-chat-messages" id="chat-messages" aria-live="polite" aria-label="Conversation">
+      {% if messages %}
+        {% for item in messages %}
+          <article class="chat-message chat-user"><span class="chat-avatar">{{ current_user.name[:1]|upper }}</span><div class="chat-bubble"><small>You</small><p>{{ item.user_message }}</p></div></article>
+          <article class="chat-message chat-assistant"><span class="chat-avatar">✳</span><div class="chat-bubble"><small>WebSecure AI{% if item.related_scan_id %} · Scan #{{ item.related_scan_id }}{% endif %}</small><p>{{ item.ai_response }}</p></div></article>
+        {% endfor %}
+      {% else %}
+        <div class="assistant-welcome" id="assistant-welcome"><div class="assistant-welcome-mark">✳</div><h2>How can I help?</h2><p>Ask about security concepts, secure coding, Python, Flask or your completed scan results.</p><div class="assistant-suggestions"><button type="button" data-suggestion="Explain SQL injection in simple English and how parameterized queries prevent it.">Explain SQL injection</button><button type="button" data-suggestion="What does the Content-Security-Policy header do? Give a safe example.">Understand security headers</button><button type="button" data-suggestion="Explain the main risks in my selected completed scan and give safe fixes.">Explain my scan</button></div></div>
+      {% endif %}
+      <div class="assistant-loading" id="assistant-loading" hidden><span></span><span></span><span></span><small>Gemini is preparing your answer…</small></div>
+    </div>
+    <form class="assistant-compose" id="assistant-form" data-chat-url="{{ url_for('main.assistant_chat') }}" data-clear-url="{% if conversation_id %}{{ url_for('main.clear_assistant_conversation', conversation_id=conversation_id) }}{% endif %}" data-conversation-id="{{ conversation_id or '' }}" data-csrf="{{ csrf_token() }}">
+      <label class="scan-context-label" for="scan-context">Use actual scan results (optional)</label>
+      <select class="form-select" id="scan-context" name="scan_id"><option value="">General question · no scan attached</option>{% for scan in scans %}<option value="{{ scan.id }}" {% if selected_scan_id|string == scan.id|string %}selected{% endif %}>Scan #{{ scan.id }} · {{ scan.target }} · {{ scan.findings_count }} findings</option>{% endfor %}</select>
+      <div class="assistant-input-row"><textarea id="chat-input" rows="1" maxlength="4000" placeholder="Message WebSecure AI…" aria-label="Your message" required></textarea><button class="assistant-send" id="send-message" type="submit" aria-label="Send message">↑</button></div>
+      <div class="assistant-compose-foot"><span>Enter to send · Shift+Enter for a new line · 4,000 characters max</span><span>Google Gemini · Responses are AI generated</span></div>
+    </form>
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/assistant.js', v=asset_version('js/assistant.js')) }}" defer></script>{% endblock %}

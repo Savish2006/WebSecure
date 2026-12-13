@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#050b16">
+  <meta name="description" content="WebSecure AI — an evidence-led workspace for authorized web security assessment.">
+  <title>{% block title %}WebSecure AI{% endblock %}</title>
+  <script>(function(){try{var t=localStorage.getItem('websecure-theme');document.documentElement.dataset.theme=['dark','light','system'].includes(t)?t:'dark'}catch(_){document.documentElement.dataset.theme='dark'}})();</script>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg', v=asset_version('favicon.svg')) }}">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css', v=asset_version('css/style.css')) }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/crawler.css', v=asset_version('css/crawler.css')) }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/product.css', v=asset_version('css/product.css')) }}">
+  {% block head %}{% endblock %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/tokens.css', v=asset_version('css/tokens.css')) }}">
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<div class="ambient ambient-one" aria-hidden="true"></div><div class="ambient ambient-two" aria-hidden="true"></div>
+<header class="topbar">
+  <a class="brand" href="{{ url_for('main.index') }}" aria-label="WebSecure AI home"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span><span>websecure<span class="brand-ai">.ai</span></span></a>
+  {% if current_user and request.endpoint != 'main.index' %}<button class="menu-toggle" type="button" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false"><span aria-hidden="true">☰</span></button>{% endif %}
+  <nav class="top-actions" aria-label="Account navigation">
+  <label class="theme-switcher"><span class="visually-hidden">Color theme</span><select id="theme-select" aria-label="Color theme"><option value="dark">Dark</option><option value="light">Light</option><option value="system">System</option></select></label>
+  {% if current_user %}<span class="user-chip"><span class="user-avatar" aria-hidden="true">{{ current_user.name[:1]|upper }}</span><span class="user-name">{{ current_user.name }}</span></span><form action="{{ url_for('auth.logout') }}" method="post" class="inline-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="button button-quiet" type="submit">Sign out <span aria-hidden="true">↗</span></button></form>
+  {% else %}<a class="nav-link" href="{{ url_for('auth.login') }}">Sign in</a><a class="button button-small" href="{{ url_for('auth.register') }}">Create account <span aria-hidden="true">↗</span></a>{% endif %}
+  </nav>
+</header>
+<div class="app-frame{% if not current_user or request.endpoint == 'main.index' %} public-frame{% endif %}" id="app-frame">
+{% if current_user and request.endpoint != 'main.index' %}
+<aside class="sidebar" id="sidebar" aria-label="Main navigation">
+  <div class="side-label">WORKSPACE</div><nav class="side-nav">
+    <a class="side-link {% if request.endpoint == 'main.dashboard' %}active{% endif %}" title="Dashboard" href="{{ url_for('main.dashboard') }}"><span aria-hidden="true">▦</span> Dashboard</a>
+    <a class="side-link {% if request.endpoint == 'main.new_scan' %}active{% endif %}" title="New Scan" href="{{ url_for('main.new_scan') }}"><span aria-hidden="true">⌕</span> New Scan <b class="nav-add">+</b></a>
+    <a class="side-link {% if request.endpoint in ['main.comparison', 'main.comparison_detail'] %}active{% endif %}" title="Scanner Comparison" href="{{ url_for('main.comparison') }}"><span aria-hidden="true">⇄</span> Scanner Comparison</a>
+    <div class="side-label side-label-spaced">INTELLIGENCE</div>
+    <a class="side-link {% if request.endpoint == 'main.assistant' %}active{% endif %}" title="AI Assistant" href="{{ url_for('main.assistant') }}"><span aria-hidden="true">✳</span> AI Assistant</a>
+    <a class="side-link {% if request.endpoint == 'main.auto_fix' %}active{% endif %}" title="Auto Fix" href="{{ url_for('main.auto_fix') }}"><span aria-hidden="true">⛭</span> Auto Fix</a>
+    <div class="side-label side-label-spaced">ACTIVITY</div>
+    <a class="side-link {% if request.endpoint in ['main.history', 'main.scan_detail', 'main.crawler_results', 'main.vulnerability_results'] %}active{% endif %}" title="Scan History" href="{{ url_for('main.history') }}"><span aria-hidden="true">◷</span> Scan History</a>
+  </nav>
+  <div class="sidebar-foot"><div class="shield-mini" aria-hidden="true">◆</div><div><strong>WebSecure AI</strong><small>Authorized scanning only</small></div></div>
+</aside>
+<button class="sidebar-scrim" type="button" tabindex="-1" aria-label="Close navigation"></button>
+{% endif %}
+<main class="main-content {% if not current_user or request.endpoint == 'main.index' %}main-public{% endif %}" id="main-content" tabindex="-1">
+{% with messages = get_flashed_messages(with_categories=true) %}{% if messages %}<div class="flash-stack" role="status">{% for category, message in messages %}<div class="flash flash-{{ category }}">{{ message }}</div>{% endfor %}</div>{% endif %}{% endwith %}
+{% block content %}{% endblock %}
+<footer class="footer"><span>© 2026 WebSecure AI</span><span><i class="status-dot"></i> Authorized security workspace</span></footer>
+</main></div>
+<script src="{{ url_for('static', filename='js/app.js', v=asset_version('js/app.js')) }}" defer></script>
+{% block scripts %}{% endblock %}
+</body></html>

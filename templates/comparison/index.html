@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block title %}Scanner Comparison · WebSecure AI{% endblock %}
+{% block content %}
+<section class="page-heading comparison-heading"><div><span class="eyebrow">SCANNER ANALYSIS · PHASE 5</span><h1>Scanner Comparison</h1><p>Run a fresh WebSecure assessment and OWASP ZAP passive analysis together, then compare their actual findings.</p></div><span class="comparison-status-chip"><i></i> Parallel · passive only</span></section>
+<section class="comparison-layout">
+  <div class="panel comparison-start-panel">
+    <div class="panel-heading"><div><h2>Start an automatic comparison</h2><p>Select a previously authorized target to scan again now.</p></div><span class="panel-icon">⇄</span></div>
+    {% if scans %}
+    <form method="post" action="{{ url_for('main.comparison') }}" class="comparison-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="run_mode" value="automatic">
+      <label for="scan_id">Completed scan</label>
+      <select id="scan_id" name="scan_id" required>
+        {% for scan in scans %}<option value="{{ scan.id }}">#{{ scan.id }} · {{ scan.target }} · {{ scan.findings_count }} custom findings</option>{% endfor %}
+      </select>
+      <label class="authorization-check"><input type="checkbox" name="authorization" value="yes" required> I own this target or have explicit authorization to scan it.</label>
+      <div class="comparison-safety-note"><span>◇</span><p>Both scanners start together. ZAP uses a temporary context limited to this target subtree and runs passive rules only. State-changing links are excluded; forms are never submitted.</p></div>
+      <button class="button" type="submit">Start parallel comparison <span>→</span></button>
+    </form>
+    {% else %}<div class="comparison-empty"><span>⌕</span><strong>No authorized scan target yet</strong><p>Run an authorized scan once to add a target. Automatic comparisons will then refresh both scanners in parallel.</p><a class="button button-small" href="{{ url_for('main.new_scan') }}">New Scan <span>→</span></a></div>{% endif %}
+  </div>
+  <aside class="panel zap-connection-panel"><div class="panel-heading"><div><h2>OWASP ZAP connection</h2><p>Local API service configuration</p></div><span class="zap-mark">ZAP</span></div>
+    {% if config.ZAP_API_URL and config.ZAP_API_KEY %}<div class="zap-ready"><i></i><span>Configured</span></div><p class="muted-copy">The API key is read from the server environment and is never shown in this page.</p>
+    {% else %}<div class="zap-not-ready"><i>!</i><span>Configuration required</span></div><p class="muted-copy">OWASP ZAP is not configured in this Flask process. Install and start ZAP locally, then set <code>ZAP_API_URL=http://127.0.0.1:8080</code> and the API key from <b>Tools → Options → API</b> as <code>ZAP_API_KEY</code> in the project-root <code>.env</code>. Restart Flask afterward. No ZAP findings are reported while this connection is unavailable.</p><p class="zap-setup-links"><a class="table-link" href="https://www.zaproxy.org/download/" target="_blank" rel="noopener noreferrer">Official ZAP download ↗</a><span>Windows release requires Java 17 or newer.</span></p>{% endif %}
+    <div class="zap-limit-list"><span>✓ Exact target scope</span><span>✓ Configured child-per-page crawl cap</span><span>✓ Network request timeouts</span><span>✓ Redirect scope enforced by ZAP context</span><span>✓ Passive scanning only</span></div>
+  </aside>
+</section>
+<section class="panel comparison-history-panel"><div class="panel-heading"><div><h2>Recent comparisons</h2><p>Your saved comparison runs and their status.</p></div><span class="section-count">{{ comparisons|length }} records</span></div>
+{% if comparisons %}<div class="table-wrap"><table><thead><tr><th>Comparison</th><th>Target</th><th>Created</th><th>Status</th><th></th></tr></thead><tbody>
+{% for item in comparisons %}<tr><td class="comparison-id">#{{ item.id }}</td><td class="url-cell">{{ item.target_url }}</td><td>{{ item.created_at }}</td><td><span class="comparison-status status-{{ item.status|lower }}">{{ item.status }}</span></td><td><a class="table-link" href="{{ url_for('main.comparison_detail', comparison_id=item.id) }}">Open →</a></td></tr>{% endfor %}
+</tbody></table></div>{% else %}<div class="comparison-history-empty">No comparisons saved yet.</div>{% endif %}</section>
+{% endblock %}
