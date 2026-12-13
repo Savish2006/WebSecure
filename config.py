@@ -7,6 +7,8 @@ from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent
 load_dotenv(BASE_DIR / ".env", override=False)
+IS_VERCEL = os.getenv("VERCEL", "").strip() == "1"
+RUNTIME_DIR = Path(os.getenv("WEBSECURE_RUNTIME_DIR", "/tmp/websecure")) if IS_VERCEL else BASE_DIR / "instance"
 
 
 def _load_secret_key():
@@ -21,7 +23,7 @@ def _load_secret_key():
             raise RuntimeError("SECRET_KEY must contain at least 32 characters.")
         return configured
 
-    key_path = BASE_DIR / "instance" / ".websecure-secret-key"
+    key_path = RUNTIME_DIR / ".websecure-secret-key"
     key_path.parent.mkdir(parents=True, exist_ok=True)
     try:
         descriptor = os.open(str(key_path), os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
@@ -56,8 +58,10 @@ def _bounded_float(name, default, minimum, maximum):
 
 
 class Config:
+    IS_VERCEL = IS_VERCEL
+    INSTANCE_PATH = str(RUNTIME_DIR) if IS_VERCEL else None
     SECRET_KEY = _load_secret_key()
-    DATABASE_PATH = os.getenv("DATABASE_PATH", str(BASE_DIR / "instance" / "websecure.sqlite3"))
+    DATABASE_PATH = os.getenv("DATABASE_PATH", str(RUNTIME_DIR / "websecure.sqlite3"))
     SESSION_COOKIE_HTTPONLY = True
     SESSION_COOKIE_SAMESITE = "Lax"
     SESSION_COOKIE_SECURE = os.getenv("COOKIE_SECURE", "0") == "1"

@@ -9,7 +9,11 @@ from .security import csrf_protect, csrf_token
 
 
 def create_app(test_config=None):
-    app = Flask(__name__, instance_relative_config=True)
+    instance_path = (test_config or {}).get("INSTANCE_PATH") or getattr(Config, "INSTANCE_PATH", None)
+    flask_options = {"instance_relative_config": True}
+    if instance_path:
+        flask_options["instance_path"] = str(instance_path)
+    app = Flask(__name__, **flask_options)
     app.config.from_object(Config)
     if test_config:
         app.config.update(test_config)
