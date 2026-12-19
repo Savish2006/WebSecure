@@ -23,7 +23,8 @@ class ConfigSelectionTests(unittest.TestCase):
             for k in keys:
                 os.environ.pop(k, None)
             os.environ.update(env_updates)
-            reloaded = importlib.reload(config_mod)
+            with patch("dotenv.load_dotenv"):
+                reloaded = importlib.reload(config_mod)
             return (
                 reloaded.Config.IS_VERCEL,
                 reloaded.Config.DATABASE_BACKEND,
@@ -59,6 +60,25 @@ class ConfigSelectionTests(unittest.TestCase):
     def test_invalid_job_mode_falls_back_to_thread(self):
         _, _, job_mode = self._reload_config({"BACKGROUND_JOB_MODE": "unexpected"})
         self.assertEqual(job_mode, "thread")
+
+    def test_database_backend_accepts_valid_values_and_preserves_unset_default(self):
+        _, backend, _ = self._reload_config({})
+        self.assertEqual(backend, "sqlite")
+
+        _, backend, _ = self._reload_config({"DATABASE_URL": "postgresql://localhost/test"})
+        self.assertEqual(backend, "postgres")
+
+        _, backend, _ = self._reload_config({"DATABASE_BACKEND": "  Postgres  "})
+        self.assertEqual(backend, "postgres")
+
+        _, backend, _ = self._reload_config({"DATABASE_BACKEND": " SQLite "})
+        self.assertEqual(backend, "sqlite")
+
+    def test_database_backend_rejects_empty_postgresql_and_invalid_values(self):
+        for bad_value in ("", "   ", "postgresql", "mysql"):
+            with self.subTest(bad_value=bad_value):
+                with self.assertRaises(RuntimeError):
+                    self._reload_config({"DATABASE_BACKEND": bad_value})
 
 
 class ExceptionCompatibilityTests(unittest.TestCase):

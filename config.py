@@ -44,6 +44,16 @@ def _load_secret_key():
     return key
 
 
+def _database_backend(is_vercel, database_url):
+    raw = os.getenv("DATABASE_BACKEND")
+    if raw is None:
+        return "postgres" if is_vercel or database_url else "sqlite"
+    backend = raw.strip().lower()
+    if backend not in {"sqlite", "postgres"}:
+        raise RuntimeError("Invalid DATABASE_BACKEND value; expected 'sqlite' or 'postgres'.")
+    return backend
+
+
 def _background_job_mode():
     mode = os.getenv("BACKGROUND_JOB_MODE", "thread").strip().lower()
     return mode if mode in {"thread", "database"} else "thread"
@@ -76,10 +86,7 @@ class Config:
     # existing Vercel projects expose the pooled value as POSTGRES_URL.
     # Prefer the app's generic name when both are present.
     DATABASE_URL = (os.getenv("DATABASE_URL") or os.getenv("POSTGRES_URL") or "").strip()
-    DATABASE_BACKEND = os.getenv(
-        "DATABASE_BACKEND",
-        "postgres" if IS_VERCEL or DATABASE_URL else "sqlite",
-    ).strip().lower()
+    DATABASE_BACKEND = _database_backend(IS_VERCEL, DATABASE_URL)
     # Keep job execution mode independent of database backend and hosting
     # platform; durable database queuing is an explicit opt-in.
     BACKGROUND_JOB_MODE = _background_job_mode()
