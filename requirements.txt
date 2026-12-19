@@ -5,3 +5,4 @@ beautifulsoup4
 urllib3
 click
 gunicorn
+psycopg[binary]>=3.2,<4

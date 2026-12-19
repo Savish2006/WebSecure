@@ -1,24 +1,30 @@
-"""In-process scan worker. Crawl progress and results are persisted in SQLite."""
+"""Scan execution stages shared by the local runner and durable worker."""
 
 import threading
 import time
 import hashlib
 
 from .crawler import CrawlerError, crawl_site
-from .db import get_db
+from .db import get_db, set_db_user
 from .scanner import ScanError, scan_site
 from .vulnerability import make_finding, probe_authorized_local_reflections
 from .payloads import probe_crawl_payloads
+from .job_controls import JobCancelled, LeaseLost
 
 
-def _run_scan(app, scan_id, user_id, url):
+def _run_scan(app, scan_id, user_id, url, cancel_check=None, lease_guard=None):
     with app.app_context():
         db = get_db()
+        set_db_user(db, user_id)
+        if lease_guard:
+            lease_guard(db)
         db.execute("UPDATE scans SET status = 'Running', crawl_progress = 0, crawl_pages_done = 0, "
                    "crawl_current_url = NULL, crawl_message = 'Running passive security checks' "
                    "WHERE id = ? AND user_id = ?", (scan_id, user_id))
         db.commit()
         try:
+            if cancel_check and cancel_check():
+                raise JobCancelled("Cancelled by the user.")
             passive_result = scan_site(
                 url,
                 authorized_domains=app.config["AUTHORIZED_SCAN_DOMAINS"],
@@ -28,7 +34,10 @@ def _run_scan(app, scan_id, user_id, url):
                 max_redirects=app.config["SCAN_MAX_REDIRECTS"],
                 byte_limit=app.config["SCAN_MAX_RESPONSE_BYTES"],
                 request_delay=app.config["CRAWL_REQUEST_DELAY_SECONDS"],
+                cancel_check=cancel_check,
             )
+            if lease_guard:
+                lease_guard(db)
             _save_findings(db, scan_id, user_id, [
                 make_finding(
                     item["check_name"], item["page_url"],
@@ -43,10 +52,17 @@ def _run_scan(app, scan_id, user_id, url):
                         "Discovering pages, links, and forms", scan_id, user_id))
             db.commit()
 
+            if cancel_check and cancel_check():
+                raise JobCancelled("Cancelled by the user.")
+
             if app.config["CRAWL_REQUEST_DELAY_SECONDS"] > 0:
                 time.sleep(app.config["CRAWL_REQUEST_DELAY_SECONDS"])
 
             def report_progress(update):
+                if cancel_check and cancel_check():
+                    raise JobCancelled("Cancelled by the user.")
+                if lease_guard:
+                    lease_guard(db)
                 progress = min(99, int(update["pages_done"] * 100 / update["max_pages"]))
                 db.execute("UPDATE scans SET crawl_progress = ?, crawl_pages_done = ?, crawl_current_url = ?, "
                            "crawl_message = ? WHERE id = ? AND user_id = ?",
@@ -65,8 +81,13 @@ def _run_scan(app, scan_id, user_id, url):
                 max_response_bytes=app.config["SCAN_MAX_RESPONSE_BYTES"],
                 request_delay=app.config["CRAWL_REQUEST_DELAY_SECONDS"],
                 progress_callback=report_progress,
+                cancel_check=cancel_check,
             )
             if app.config["XSS_MAX_PROBES"] and app.config["AUTHORIZED_LOCAL_LAB_ORIGINS"]:
+                if cancel_check and cancel_check():
+                    raise JobCancelled("Cancelled by the user.")
+                if lease_guard:
+                    lease_guard(db)
                 db.execute("UPDATE scans SET crawl_message = 'Checking harmless reflection indicators' "
                            "WHERE id = ? AND user_id = ?", (scan_id, user_id))
                 db.commit()
@@ -79,8 +100,13 @@ def _run_scan(app, scan_id, user_id, url):
                     max_response_bytes=app.config["SCAN_MAX_RESPONSE_BYTES"],
                     request_delay=app.config["CRAWL_REQUEST_DELAY_SECONDS"],
                     max_probes=app.config["XSS_MAX_PROBES"],
+                    cancel_check=cancel_check,
                 ))
             if app.config["PAYLOAD_TEST_MAX_REQUESTS"] and app.config["AUTHORIZED_LOCAL_LAB_ORIGINS"]:
+                if cancel_check and cancel_check():
+                    raise JobCancelled("Cancelled by the user.")
+                if lease_guard:
+                    lease_guard(db)
                 db.execute("UPDATE scans SET crawl_message = 'Running bounded local payload indicators' "
                            "WHERE id = ? AND user_id = ?", (scan_id, user_id))
                 db.commit()
@@ -94,6 +120,7 @@ def _run_scan(app, scan_id, user_id, url):
                     max_response_bytes=app.config["SCAN_MAX_RESPONSE_BYTES"],
                     request_delay=app.config["PAYLOAD_TEST_REQUEST_DELAY_SECONDS"],
                     max_requests=app.config["PAYLOAD_TEST_MAX_REQUESTS"],
+                    cancel_check=cancel_check,
                 )
                 crawl_result.findings.extend(payload_result.findings)
                 app.logger.info(
@@ -102,6 +129,10 @@ def _run_scan(app, scan_id, user_id, url):
                     payload_result.skipped_post_forms,
                     ", request cap reached" if payload_result.truncated else "",
                 )
+            if cancel_check and cancel_check():
+                raise JobCancelled("Cancelled by the user.")
+            if lease_guard:
+                lease_guard(db)
             _save_findings(db, scan_id, user_id, crawl_result.findings)
             _save_crawl_result(db, scan_id, user_id, crawl_result)
             findings_count = db.execute("SELECT COUNT(*) FROM scan_findings WHERE scan_id = ? AND user_id = ?",
@@ -111,8 +142,21 @@ def _run_scan(app, scan_id, user_id, url):
                        "error_message = NULL, crawler_error = NULL WHERE id = ? AND user_id = ?",
                        (len(crawl_result.pages), findings_count, len(crawl_result.pages), scan_id, user_id))
             db.commit()
+        except JobCancelled:
+            db.rollback()
+            if lease_guard:
+                raise
+            db.execute("UPDATE scans SET status='Cancelled', error_message=NULL, crawler_error=NULL, "
+                       "crawl_message='Scan cancelled', crawl_current_url=NULL WHERE id=? AND user_id=?",
+                       (scan_id, user_id))
+            db.commit()
+        except LeaseLost:
+            db.rollback()
+            raise
         except (ScanError, CrawlerError) as exc:
             db.rollback()
+            if lease_guard:
+                lease_guard(db)
             finding_count = db.execute("SELECT COUNT(*) FROM scan_findings WHERE scan_id = ? AND user_id = ?",
                                        (scan_id, user_id)).fetchone()[0]
             db.execute("UPDATE scans SET status = 'Failed', findings_count = ?, error_message = ?, crawler_error = ?, "
@@ -121,7 +165,9 @@ def _run_scan(app, scan_id, user_id, url):
             db.commit()
         except Exception:
             db.rollback()
-            app.logger.exception("Scan %s failed unexpectedly", scan_id)
+            if lease_guard:
+                lease_guard(db)
+            app.logger.error("Scan failed unexpectedly scan_id=%s", scan_id)
             finding_count = db.execute("SELECT COUNT(*) FROM scan_findings WHERE scan_id = ? AND user_id = ?",
                                        (scan_id, user_id)).fetchone()[0]
             db.execute("UPDATE scans SET status = 'Failed', findings_count = ?, error_message = ?, crawler_error = ?, "
@@ -185,6 +231,8 @@ def _save_findings(db, scan_id, user_id, findings):
 
 
 def start_scan(app, scan_id, user_id, url):
+    if app.config.get("BACKGROUND_JOB_MODE") == "database":
+        raise RuntimeError("Durable-mode scans must be enqueued with their scan row in one transaction.")
     worker = threading.Thread(target=_run_scan, args=(app, scan_id, user_id, url),
                               name=f"websecure-scan-{scan_id}", daemon=True)
     worker.start()

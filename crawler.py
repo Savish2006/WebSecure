@@ -14,6 +14,7 @@ from urllib3.exceptions import NewConnectionError
 from urllib3.util import connection as urllib3_connection
 
 from .scanner import ScanError, validate_target
+from .job_controls import JobCancelled
 from .url_policy import is_state_changing_url
 
 
@@ -256,7 +257,7 @@ def _links_for_page(soup, page_url, origin, authorized_domains, timeout):
 
 def crawl_site(url, authorized_domains="", max_depth=2, max_pages=10, timeout=4,
                max_redirects=3, max_response_bytes=1_000_000, request_delay=0.2,
-               progress_callback=None):
+               progress_callback=None, cancel_check=None):
     """Crawl same-origin HTML pages with GET only; forms are discovered, never submitted."""
     from .vulnerability import (analyze_html_forms, detect_cookie_flags, detect_http_security_headers,
                                 detect_https_configuration, detect_sql_error_disclosure)
@@ -271,6 +272,8 @@ def crawl_site(url, authorized_domains="", max_depth=2, max_pages=10, timeout=4,
     request_number = 0
 
     while queue and len(result.pages) < max_pages:
+        if cancel_check and cancel_check():
+            raise JobCancelled("Cancelled by the user.")
         current, depth = queue.popleft()
         if request_number and request_delay > 0:
             time.sleep(request_delay)
@@ -280,6 +283,8 @@ def crawl_site(url, authorized_domains="", max_depth=2, max_pages=10, timeout=4,
         final_url, status, headers, body = _fetch(
             current, authorized_domains, timeout, max_response_bytes, max_redirects, origin, request_delay
         )
+        if cancel_check and cancel_check():
+            raise JobCancelled("Cancelled by the user.")
         if final_url in fetched:
             fetched[current] = fetched[final_url]
             continue

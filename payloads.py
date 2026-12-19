@@ -7,6 +7,7 @@ from dataclasses import dataclass, field
 from urllib.parse import parse_qsl, urlencode, urljoin, urlsplit, urlunsplit
 
 from .crawler import CrawlerError, fetch_authorized_response
+from .job_controls import JobCancelled
 from .vulnerability import make_finding, is_authorized_local_lab, SENSITIVE_QUERY_NAME
 
 
@@ -108,7 +109,7 @@ def _send_probe(url, method, data, target_url, authorized_domains, timeout, max_
 
 def probe_crawl_payloads(pages, forms, *, target_url, authorized_lab_origins,
                          authorized_domains="", timeout=4, max_response_bytes=1_000_000,
-                         request_delay=0.2, max_requests=80):
+                         request_delay=0.2, max_requests=80, cancel_check=None):
     """Probe crawler-discovered inputs only on an explicitly configured loopback origin.
 
     GET parameters can be tested directly. POST forms are submitted only when the form
@@ -121,7 +122,12 @@ def probe_crawl_payloads(pages, forms, *, target_url, authorized_lab_origins,
         return result
     findings_by_key = {}
 
+    def check_cancelled():
+        if cancel_check and cancel_check():
+            raise JobCancelled("Cancelled by the user.")
+
     def test_value(url, method, field_name, payload, data=None, affected_url=None):
+        check_cancelled()
         response = _send_probe(url, method, data, target_url, authorized_domains, timeout,
                                max_response_bytes, request_delay, result, limit)
         if response is None:
@@ -134,12 +140,14 @@ def probe_crawl_payloads(pages, forms, *, target_url, authorized_lab_origins,
 
     seen_query_inputs = set()
     for page in pages or []:
+        check_cancelled()
         page_url = str(page.get("url") or "")
         if not is_authorized_local_lab(page_url, authorized_lab_origins):
             continue
         parsed = urlsplit(page_url)
         pairs = parse_qsl(parsed.query, keep_blank_values=True)
         for index, (name, value) in enumerate(pairs):
+            check_cancelled()
             if result.requests_sent >= limit:
                 result.truncated = True
                 break
@@ -150,6 +158,7 @@ def probe_crawl_payloads(pages, forms, *, target_url, authorized_lab_origins,
                 continue
             seen_query_inputs.add(key)
             for payload in PAYLOADS:
+                check_cancelled()
                 if result.requests_sent >= limit:
                     result.truncated = True
                     break
@@ -163,6 +172,7 @@ def probe_crawl_payloads(pages, forms, *, target_url, authorized_lab_origins,
                 test_value(probe_url, "GET", name, payload, affected_url=page_url)
 
     for form in forms or []:
+        check_cancelled()
         page_url = str(form.get("page_url") or target_url)
         action = urljoin(page_url, str(form.get("action") or page_url))
         if not is_authorized_local_lab(action, authorized_lab_origins):
@@ -174,6 +184,7 @@ def probe_crawl_payloads(pages, forms, *, target_url, authorized_lab_origins,
         if method not in {"GET", "POST"}:
             continue
         for field in form.get("fields", []):
+            check_cancelled()
             if result.requests_sent >= limit:
                 result.truncated = True
                 break
@@ -184,6 +195,7 @@ def probe_crawl_payloads(pages, forms, *, target_url, authorized_lab_origins,
             if SENSITIVE_QUERY_NAME.search(field_name) and not (method == "POST" and field_type == "password"):
                 continue
             for payload in PAYLOADS:
+                check_cancelled()
                 if result.requests_sent >= limit:
                     result.truncated = True
                     break

@@ -11,6 +11,7 @@ from dataclasses import dataclass
 from html.parser import HTMLParser
 from urllib.parse import urljoin, urlsplit, urlunsplit
 
+from .job_controls import JobCancelled
 from .url_policy import is_state_changing_url
 
 
@@ -202,7 +203,7 @@ SECURITY_HEADERS = (
 
 
 def scan_site(url, authorized_domains="", max_pages=10, max_depth=2, timeout=4, max_redirects=3,
-              byte_limit=1_000_000, request_delay=0.2):
+              byte_limit=1_000_000, request_delay=0.2, cancel_check=None):
     normalized, origin_host, _ = validate_target(url, authorized_domains, timeout, resolve=False)
     queue = [(normalized, 0)]
     requested = set()
@@ -211,6 +212,8 @@ def scan_site(url, authorized_domains="", max_pages=10, max_depth=2, timeout=4, 
     passed = 0
     request_count = 0
     while queue and len(discovered) < max_pages:
+        if cancel_check and cancel_check():
+            raise JobCancelled("Cancelled by the user.")
         current, depth = queue.pop(0)
         validated, current_host, _ = validate_target(current, authorized_domains, timeout, resolve=False)
         if current_host != origin_host or validated in requested:
@@ -222,6 +225,8 @@ def scan_site(url, authorized_domains="", max_pages=10, max_depth=2, timeout=4, 
         final_url, status, headers, body = _fetch(
             validated, authorized_domains, timeout, byte_limit, origin_host, max_redirects, request_delay
         )
+        if cancel_check and cancel_check():
+            raise JobCancelled("Cancelled by the user.")
         discovered.add(final_url)
         checks = list(SECURITY_HEADERS)
         if urlsplit(final_url).scheme == "https":

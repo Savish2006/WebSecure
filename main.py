@@ -24,6 +24,26 @@ bp = Blueprint("main", __name__)
 logger = logging.getLogger(__name__)
 
 
+def _serialize_user_job_creation(db, user_id):
+    """Serialize concurrent scan submissions for one user on PostgreSQL."""
+    if current_app.config.get("DATABASE_BACKEND") == "postgres":
+        db.execute("SELECT id FROM users WHERE id = ? FOR UPDATE", (user_id,)).fetchone()
+
+
+def _durable_jobs_enabled():
+    return current_app.config.get("BACKGROUND_JOB_MODE") == "database"
+
+
+def _enqueue_durable_job(db, **kwargs):
+    from .task_queue import enqueue_job
+    return enqueue_job(db, **kwargs)
+
+
+def _request_durable_job_cancel(db, **kwargs):
+    from .task_queue import request_job_cancel
+    return request_job_cancel(db, **kwargs)
+
+
 @bp.app_context_processor
 def inject_user():
     user = None
@@ -80,6 +100,7 @@ def new_scan():
 
         db = get_db()
         db.execute("BEGIN IMMEDIATE")
+        _serialize_user_job_creation(db, session["user_id"])
         active = db.execute("SELECT COUNT(*) FROM scans WHERE user_id = ? AND status IN ('Pending', 'Running')",
                             (session["user_id"],)).fetchone()[0]
         if active:
@@ -91,8 +112,13 @@ def new_scan():
                             (session["user_id"], normalized, normalized,
                              current_app.config["CRAWL_MAX_PAGES"], current_app.config["CRAWL_MAX_DEPTH"]))
         scan_id = cursor.lastrowid
+        queued = _durable_jobs_enabled()
+        if queued:
+            _enqueue_durable_job(db, job_type="scan", scan_id=scan_id, comparison_id=None,
+                                 user_id=session["user_id"], max_attempts=current_app.config["JOB_MAX_ATTEMPTS"])
         db.commit()
-        start_scan(current_app._get_current_object(), scan_id, session["user_id"], normalized)
+        if not queued:
+            start_scan(current_app._get_current_object(), scan_id, session["user_id"], normalized)
         return redirect(url_for("main.crawler_results", scan_id=scan_id))
     return render_template("scans/new.html", url=url_value)
 
@@ -169,7 +195,8 @@ def crawler_results(scan_id):
         "broken": sum(1 for link in links if link["is_broken"]),
     }
     return render_template("scans/crawler_results.html", scan=scan, pages=pages, links=links,
-                           forms=form_data, counts=counts)
+                           forms=form_data, counts=counts,
+                           durable_jobs=_durable_jobs_enabled())
 
 
 @bp.route("/scans/<int:scan_id>/progress")
@@ -182,6 +209,26 @@ def scan_progress(scan_id):
     if scan is None:
         return jsonify({"error": "Not found"}), 404
     return jsonify({key: scan[key] for key in scan.keys()})
+
+
+@bp.post("/scans/<int:scan_id>/cancel")
+@login_required
+def cancel_scan(scan_id):
+    db = get_db()
+    scan = db.execute("SELECT id,status FROM scans WHERE id=? AND user_id=?",
+                      (scan_id, session["user_id"])).fetchone()
+    if scan is None:
+        return jsonify({"error": "Not found"}), 404
+    if not _durable_jobs_enabled():
+        return jsonify({"status": scan["status"],
+                        "message": "Durable job cancellation is not enabled."}), 409
+    requested = _request_durable_job_cancel(db, user_id=session["user_id"], job_type="scan", scan_id=scan_id)
+    if requested:
+        return jsonify({"status": "Cancellation requested"}), 202
+    current = db.execute("SELECT status FROM scans WHERE id=? AND user_id=?",
+                         (scan_id, session["user_id"])).fetchone()
+    return jsonify({"status": current["status"] if current else "Not found",
+                    "message": "No active queued scan was found."}), 409
 
 
 @bp.route("/comparison", methods=("GET", "POST"))
@@ -215,6 +262,7 @@ def comparison():
                 flash("This target URL is excluded because it may change website data.", "error")
                 return redirect(url_for("main.comparison"))
             db.execute("BEGIN IMMEDIATE")
+            _serialize_user_job_creation(db, user_id)
             active_comparison = db.execute("SELECT 1 FROM scanner_comparisons WHERE user_id=? AND status IN ('Pending','Running') LIMIT 1",
                                            (user_id,)).fetchone()
             active_scan = db.execute("SELECT 1 FROM scans WHERE user_id=? AND status IN ('Pending','Running') LIMIT 1",
@@ -233,8 +281,13 @@ def comparison():
                                            "VALUES (?, ?, ?, 'Pending', 'Initializing scanners')",
                                            (scan_id, user_id, normalize_url(target)))
             comparison_id = comparison_cursor.lastrowid
+            queued = _durable_jobs_enabled()
+            if queued:
+                _enqueue_durable_job(db, job_type="comparison", scan_id=scan_id, comparison_id=comparison_id,
+                                     user_id=user_id, max_attempts=current_app.config["JOB_MAX_ATTEMPTS"])
             db.commit()
-            start_comparison(current_app._get_current_object(), comparison_id, scan_id, user_id, target)
+            if not queued:
+                start_comparison(current_app._get_current_object(), comparison_id, scan_id, user_id, target)
             return redirect(url_for("main.comparison_detail", comparison_id=comparison_id))
 
         try:
@@ -258,16 +311,25 @@ def comparison():
             return redirect(url_for("main.comparison"))
 
         db.execute("BEGIN IMMEDIATE")
+        _serialize_user_job_creation(db, user_id)
         active = db.execute("SELECT COUNT(*) FROM scanner_comparisons WHERE user_id = ? AND status IN ('Pending', 'Running')",
                             (user_id,)).fetchone()[0]
         if active:
             db.rollback()
             flash("You already have a scanner comparison in progress.", "info")
             return redirect(url_for("main.comparison"))
+        queued = _durable_jobs_enabled()
         cursor = db.execute("INSERT INTO scanner_comparisons (scan_id, user_id, target_url, status) "
-                            "VALUES (?, ?, ?, 'Running')", (scan_id, user_id, normalize_url(target)))
+                            "VALUES (?, ?, ?, ?)",
+                            (scan_id, user_id, normalize_url(target), "Pending" if queued else "Running"))
         comparison_id = cursor.lastrowid
+        if queued:
+            _enqueue_durable_job(db, job_type="comparison", scan_id=scan_id, comparison_id=comparison_id,
+                                 user_id=user_id, max_attempts=current_app.config["JOB_MAX_ATTEMPTS"],
+                                 comparison_mode="saved")
         db.commit()
+        if queued:
+            return redirect(url_for("main.comparison_detail", comparison_id=comparison_id))
         custom_rows = db.execute("SELECT check_name, page_url, severity, evidence, description, recommended_solution "
                                  "FROM scan_findings WHERE scan_id = ? AND user_id = ? ORDER BY id",
                                  (scan_id, user_id)).fetchall()
@@ -380,7 +442,8 @@ def comparison_detail(comparison_id):
             severity_counts[item["severity"]]["zap"] += 1
     return render_template("comparison/detail.html", comparison=comparison, findings=findings,
                            custom_count=len(custom), zap_count=len(zap), groups=groups,
-                           severity_counts=severity_counts, severity=severity, search=search)
+                           severity_counts=severity_counts, severity=severity, search=search,
+                           durable_jobs=_durable_jobs_enabled())
 
 
 @bp.route("/comparison/<int:comparison_id>/progress")
@@ -396,6 +459,27 @@ def comparison_progress(comparison_id):
     if row is None:
         return jsonify({"error": "Not found"}), 404
     return jsonify({key: row[key] for key in row.keys()})
+
+
+@bp.post("/comparison/<int:comparison_id>/cancel")
+@login_required
+def cancel_comparison(comparison_id):
+    db = get_db()
+    row = db.execute("SELECT id,status FROM scanner_comparisons WHERE id=? AND user_id=?",
+                     (comparison_id, session["user_id"])).fetchone()
+    if row is None:
+        return jsonify({"error": "Not found"}), 404
+    if not _durable_jobs_enabled():
+        return jsonify({"status": row["status"],
+                        "message": "Durable job cancellation is not enabled."}), 409
+    requested = _request_durable_job_cancel(db, user_id=session["user_id"], job_type="comparison",
+                                            comparison_id=comparison_id)
+    if requested:
+        return jsonify({"status": "Cancellation requested"}), 202
+    current = db.execute("SELECT status FROM scanner_comparisons WHERE id=? AND user_id=?",
+                         (comparison_id, session["user_id"])).fetchone()
+    return jsonify({"status": current["status"] if current else "Not found",
+                    "message": "No active queued comparison was found."}), 409
 
 
 @bp.route("/assistant")

@@ -126,6 +126,31 @@ document.querySelectorAll('[data-print-report]').forEach((button) => {
   button.addEventListener('click', () => window.print());
 });
 
+document.querySelectorAll('form[data-cancel-job]').forEach((form) => {
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const button = form.querySelector('button[type="submit"]');
+    const feedback = form.querySelector('[data-cancel-feedback]');
+    if (!button || !feedback || button.disabled) return;
+    button.disabled = true;
+    feedback.textContent = 'Requesting cancellation…';
+    try {
+      const response = await fetch(form.action, {
+        method: 'POST',
+        body: new FormData(form),
+        headers: { Accept: 'application/json' },
+        cache: 'no-store',
+      });
+      const result = await response.json();
+      feedback.textContent = result.message || result.status || 'Cancellation request received.';
+      if (!response.ok) button.disabled = false;
+    } catch (_error) {
+      feedback.textContent = 'Could not send the request. Retry when the connection is available.';
+      button.disabled = false;
+    }
+  });
+});
+
 const progressPanel = document.querySelector('[data-crawl-progress]');
 if (progressPanel && ['Pending', 'Running'].includes(progressPanel.dataset.status)) {
   const progressEndpoint = progressPanel.dataset.endpoint;

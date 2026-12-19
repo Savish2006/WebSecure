@@ -4,7 +4,7 @@ import sqlite3
 
 from flask import Blueprint, flash, redirect, render_template, request, session, url_for
 
-from .db import get_db
+from .db import DatabaseIntegrityError, get_db, set_db_login_email
 from .security import hash_password, verify_password
 
 bp = Blueprint("auth", __name__)
@@ -29,11 +29,14 @@ def register():
                 flash(error, "error")
             return render_template("auth/register.html", name=name, email=email), 400
         db = get_db()
+        # PostgreSQL applies SELECT RLS to the INSERT ... RETURNING id used
+        # to establish the new Flask session. Permit that row's email only.
+        set_db_login_email(db, email)
         try:
             cursor = db.execute("INSERT INTO users (name, email, password_hash) VALUES (?, ?, ?)",
                                 (name, email, hash_password(password)))
             db.commit()
-        except sqlite3.IntegrityError as exc:
+        except (sqlite3.IntegrityError, DatabaseIntegrityError) as exc:
             db.rollback()
             if "UNIQUE constraint failed" in str(exc):
                 flash("An account with that email already exists.", "error")
@@ -53,7 +56,9 @@ def login():
     if request.method == "POST":
         email = request.form.get("email", "").strip().lower()
         password = request.form.get("password", "")
-        user = get_db().execute("SELECT * FROM users WHERE email = ?", (email,)).fetchone()
+        db = get_db()
+        set_db_login_email(db, email)
+        user = db.execute("SELECT * FROM users WHERE lower(email) = ?", (email,)).fetchone()
         if user is None or not verify_password(user["password_hash"], password):
             flash("Email or password is incorrect.", "error")
             return render_template("auth/login.html", email=email), 401

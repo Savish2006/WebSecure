@@ -5,6 +5,8 @@ from functools import wraps
 from flask import abort, flash, redirect, request, session, url_for
 from werkzeug.security import check_password_hash, generate_password_hash
 
+from .db import get_db
+
 
 def hash_password(password):
     return generate_password_hash(password, method="scrypt")
@@ -33,8 +35,18 @@ def csrf_protect():
 def login_required(view):
     @wraps(view)
     def wrapped(*args, **kwargs):
-        if "user_id" not in session:
+        user_id = session.get("user_id")
+        if user_id is None:
             flash("Please sign in to continue.", "info")
+            return redirect(url_for("auth.login"))
+        if not isinstance(user_id, int) or isinstance(user_id, bool):
+            session.clear()
+            flash("Your session has expired. Please sign in again.", "info")
+            return redirect(url_for("auth.login"))
+        user = get_db().execute("SELECT id FROM users WHERE id = ?", (user_id,)).fetchone()
+        if user is None:
+            session.clear()
+            flash("Your session has expired. Please sign in again.", "info")
             return redirect(url_for("auth.login"))
         return view(*args, **kwargs)
     return wrapped

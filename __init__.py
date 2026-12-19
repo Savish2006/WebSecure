@@ -3,8 +3,8 @@ from pathlib import Path
 
 from flask import Flask
 
-from config import Config
-from .db import init_app as init_db
+from .config import Config
+from .db import DatabaseUnavailable, init_app as init_db
 from .security import csrf_protect, csrf_token
 
 
@@ -50,6 +50,12 @@ def create_app(test_config=None):
     def server_error(_error):
         from flask import render_template
         return render_template("errors/500.html"), 500
+
+    @app.errorhandler(DatabaseUnavailable)
+    def database_unavailable(error):
+        app.logger.warning("Database unavailable: %s", str(error))
+        return ("The WebSecure database is temporarily unavailable. Check server-side "
+                f"database configuration and ensure the SQL migration has been applied. {error}"), 503
 
     return app
 

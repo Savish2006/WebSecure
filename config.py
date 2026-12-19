@@ -5,7 +5,12 @@ from pathlib import Path
 from dotenv import load_dotenv
 
 
-BASE_DIR = Path(__file__).resolve().parent
+PACKAGE_DIR = Path(__file__).resolve().parent
+# In the local workspace, keep using the existing project-root .env and
+# instance directory. In a Vercel deployment the package files are the root.
+_workspace_root = PACKAGE_DIR.parent
+BASE_DIR = (_workspace_root if (_workspace_root / "websecure" / "__init__.py").resolve()
+            == (PACKAGE_DIR / "__init__.py").resolve() else PACKAGE_DIR)
 load_dotenv(BASE_DIR / ".env", override=False)
 IS_VERCEL = os.getenv("VERCEL", "").strip() == "1"
 RUNTIME_DIR = Path(os.getenv("WEBSECURE_RUNTIME_DIR", "/tmp/websecure")) if IS_VERCEL else BASE_DIR / "instance"
@@ -39,6 +44,11 @@ def _load_secret_key():
     return key
 
 
+def _background_job_mode():
+    mode = os.getenv("BACKGROUND_JOB_MODE", "thread").strip().lower()
+    return mode if mode in {"thread", "database"} else "thread"
+
+
 def _bounded_int(name, default, minimum, maximum):
     try:
         value = int(os.getenv(name, str(default)))
@@ -62,6 +72,23 @@ class Config:
     INSTANCE_PATH = str(RUNTIME_DIR) if IS_VERCEL else None
     SECRET_KEY = _load_secret_key()
     DATABASE_PATH = os.getenv("DATABASE_PATH", str(RUNTIME_DIR / "websecure.sqlite3"))
+    # Neon integrations commonly expose DATABASE_URL (pooled) and some
+    # existing Vercel projects expose the pooled value as POSTGRES_URL.
+    # Prefer the app's generic name when both are present.
+    DATABASE_URL = (os.getenv("DATABASE_URL") or os.getenv("POSTGRES_URL") or "").strip()
+    DATABASE_BACKEND = os.getenv(
+        "DATABASE_BACKEND",
+        "postgres" if IS_VERCEL or DATABASE_URL else "sqlite",
+    ).strip().lower()
+    # Keep job execution mode independent of database backend and hosting
+    # platform; durable database queuing is an explicit opt-in.
+    BACKGROUND_JOB_MODE = _background_job_mode()
+    JOB_POLL_SECONDS = _bounded_float("JOB_POLL_SECONDS", 2.0, 0.2, 30.0)
+    JOB_POLL_ERROR_BASE_SECONDS = _bounded_float("JOB_POLL_ERROR_BASE_SECONDS", 1.0, 0.2, 30.0)
+    JOB_POLL_ERROR_MAX_SECONDS = _bounded_float("JOB_POLL_ERROR_MAX_SECONDS", 30.0, 1.0, 300.0)
+    JOB_LEASE_SECONDS = _bounded_int("JOB_LEASE_SECONDS", 120, 30, 900)
+    JOB_MAX_ATTEMPTS = _bounded_int("JOB_MAX_ATTEMPTS", 3, 1, 10)
+    JOB_RETRY_BASE_SECONDS = _bounded_float("JOB_RETRY_BASE_SECONDS", 10.0, 1.0, 300.0)
     SESSION_COOKIE_HTTPONLY = True
     SESSION_COOKIE_SAMESITE = "Lax"
     SESSION_COOKIE_SECURE = os.getenv("COOKIE_SECURE", "0") == "1"
